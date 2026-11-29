@@ -24,7 +24,10 @@ export const RenderSectionParent = ({
         width: "720px",
         ml: "auto !important",
         mr: "auto !important",
-        mb: "-20px",
+        // Линии под родителями должны заканчиваться у края карточки,
+        // а не уходить под неё (карточка полупрозрачная — сквозь неё
+        // видно, как линия «наезжает» на блок).
+        mb: 0,
       }}
     >
       {/* СЛОТ ОТЦА */}
@@ -43,6 +46,7 @@ export const RenderSectionParent = ({
             "& .MuiDivider-wrapper": {
               padding: "0 8px",
             },
+            "&::before, &::after": { borderLeftWidth: "2px" },
             color: "text.disabled",
             textTransform: "uppercase",
           }}
@@ -67,7 +71,10 @@ export const RenderSectionParent = ({
           />
         )}
 
-        <Divider orientation="vertical" sx={{ height: "30px" }} />
+        <Divider
+          orientation="vertical"
+          sx={{ height: "30px", borderRightWidth: "2px" }}
+        />
       </Box>
 
       {/* СОЕДИНИТЕЛЬНАЯ ЛИНИЯ */}
@@ -77,7 +84,7 @@ export const RenderSectionParent = ({
         <Box sx={{
           height: 30
         }}></Box>
-        <Divider />
+        <Divider sx={{ borderBottomWidth: "2px" }} />
         <Box sx={{
           height: 30
         }}></Box>
@@ -99,6 +106,7 @@ export const RenderSectionParent = ({
             "& .MuiDivider-wrapper": {
               padding: "0 8px",
             },
+            "&::before, &::after": { borderLeftWidth: "2px" },
             color: "text.disabled",
             textTransform: "uppercase",
           }}
@@ -123,7 +131,10 @@ export const RenderSectionParent = ({
           />
         )}
 
-        <Divider orientation="vertical" sx={{ height: "30px" }} />
+        <Divider
+          orientation="vertical"
+          sx={{ height: "30px", borderRightWidth: "2px" }}
+        />
       </Box>
     </Box>
   );

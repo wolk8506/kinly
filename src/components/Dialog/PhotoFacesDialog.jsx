@@ -261,8 +261,8 @@ export default function PhotoFacesDialog({
     border: "none",
     borderRadius: "12px",
     boxShadow: "0 2px 12px rgba(0,0,0,0.22)",
-    backdropFilter: "blur(8px)",
-    WebkitBackdropFilter: "blur(8px)",
+    backdropFilter: "blur(8px) saturate(150%)",
+    WebkitBackdropFilter: "blur(8px) saturate(150%)",
     "&:hover": {
       backgroundColor: `${glassBg} !important`,
       backgroundImage: `linear-gradient(${glassHover}, ${glassHover})`,

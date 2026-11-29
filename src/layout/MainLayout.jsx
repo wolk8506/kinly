@@ -174,6 +174,7 @@ const drawerItems = [
     path: "/genealogy-tree",
     accent: "indigo",
   },
+  { text: "Корзина", icon: <TrashFillIcon />, path: "/trash", accent: "red" },
   { text: "Настройки", icon: <GearIcon />, path: "/settings", accent: "gray" },
 ];
 
@@ -210,6 +211,9 @@ export default function MainLayout() {
   const open = useLayoutStore((state) => state.drawerOpen);
   const setOpen = useLayoutStore((state) => state.setDrawerOpen);
   const location = useLocation();
+  const trashHasItems = usePeopleListStore(
+    (s) => s.hasArchived || s.hasArchivedExternal || s.hasArchivedPhotos,
+  );
 
   const navigate = useNavigate();
   // !!!  ▼▼▼   GlobalPhotoGallery  ▼▼▼
@@ -1011,8 +1015,8 @@ export default function MainLayout() {
               ? "rgba(31, 31, 31, 0.55)"
               : alpha(theme.palette.background.paper, 0.55),
             color: "text.primary",
-            backdropFilter: "blur(6px) saturate(140%)",
-            WebkitBackdropFilter: "blur(6px) saturate(140%)",
+            backdropFilter: "blur(6px) saturate(150%)",
+            WebkitBackdropFilter: "blur(6px) saturate(150%)",
             borderBottom: "1px solid",
             borderColor: theme.palette.glass.border,
           }}
@@ -1289,6 +1293,7 @@ export default function MainLayout() {
           // items={drawerItems}
           items={drawerItems.map((item) => ({
             ...item,
+            badge: item.path === "/trash" ? trashHasItems : undefined,
             onClick: () => handleNavigationAttempt(item.path), // Перехватываем клик
           }))}
         />

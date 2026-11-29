@@ -87,7 +87,10 @@ function GroupMarker({
         <MapPointPopup
           items={group.items}
           onItemClick={onItemClick}
-          onEditLocation={onEditLocation}
+          onEditLocation={(p) => {
+            markerRef.current?.closePopup();
+            onEditLocation?.(p);
+          }}
         />
       </Popup>
     </Marker>

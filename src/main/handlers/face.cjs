@@ -1,7 +1,7 @@
 const { ipcMain } = require("electron");
 const path = require("path");
 const fs = require("fs");
-const { getPeopleRoot } = require("../config.cjs");
+const { getPeopleRoot, getBaseDir } = require("../config.cjs");
 const {
   loadFaceIndex,
   saveFaceIndex,
@@ -17,6 +17,41 @@ function getPeopleDir() {
 }
 
 ipcMain.handle("face:loadIndex", async () => loadFaceIndex());
+
+// Штампы аватаров: { "<id>": { stamp, url } } — дёшево, без ML.
+// id совпадает с personId/externalEntityId эталонов source="avatar".
+ipcMain.handle("face:getAvatarStamps", async () => {
+  const result = {};
+
+  const scanDir = (root) => {
+    if (!fs.existsSync(root)) return;
+    for (const entry of fs.readdirSync(root, { withFileTypes: true })) {
+      if (!entry.isDirectory()) continue;
+      const dir = path.join(root, entry.name);
+      let avatarFile = null;
+      try {
+        avatarFile = fs.readdirSync(dir).find((f) => f.startsWith("avatar"));
+      } catch {
+        continue;
+      }
+      if (!avatarFile) continue;
+      try {
+        const stat = fs.statSync(path.join(dir, avatarFile));
+        result[entry.name] = {
+          stamp: `${stat.mtimeMs}:${stat.size}`,
+          url: `file://${path.join(dir, avatarFile)}`,
+        };
+      } catch {
+        // файл мог исчезнуть между readdir и stat
+      }
+    }
+  };
+
+  scanDir(getPeopleRoot());
+  scanDir(path.join(getBaseDir(), "external"));
+
+  return result;
+});
 
 ipcMain.handle("face:saveIndex", async (event, index) => {
   return saveFaceIndex(index);

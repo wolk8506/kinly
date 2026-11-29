@@ -11,7 +11,7 @@ import {
 } from "@mui/material";
 import DownloadIcon from "@mui/icons-material/Download";
 import InfoIcon from "@mui/icons-material/Info";
-import DeleteIcon from "@mui/icons-material/Delete";
+import TrashFillIcon from "./svg/TrashFillIcon";
 import CalendarTodayIcon from "@mui/icons-material/CalendarToday";
 import PersonOutlineOutlinedIcon from "@mui/icons-material/PersonOutlineOutlined";
 import PlaceOutlinedIcon from "@mui/icons-material/PlaceOutlined";
@@ -62,7 +62,7 @@ const ActionButtons = styled(Box)(({ theme }) => ({
   "& .MuiIconButton-root": {
     pointerEvents: "auto",
     backgroundColor: "rgba(0, 0, 0, 0.4)",
-    backdropFilter: "blur(8px)",
+    backdropFilter: "blur(8px) saturate(150%)",
     color: "#fff",
     "&:hover": {
       backgroundColor: "rgba(0, 0, 0, 0.7)",
@@ -381,7 +381,7 @@ const PhotoCell = React.memo(
                 "&:hover": { bgcolor: "rgba(211, 47, 47, 0.8) !important" },
               }}
             >
-              <DeleteIcon sx={{ fontSize: 16 }} />
+              <TrashFillIcon sx={{ fontSize: 16 }} />
             </IconButton>
           )}
         </ActionButtons>
@@ -401,7 +401,7 @@ const PhotoCell = React.memo(
               display: "flex",
               alignItems: "center",
               gap: 0.4,
-              backdropFilter: "blur(4px)",
+              backdropFilter: "blur(4px) saturate(150%)",
               // zIndex: 3,
             }}
           >

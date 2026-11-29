@@ -984,7 +984,7 @@ export default function PersonFilesTab({ personId, personName }) {
         slotProps={{
           backdrop: {
             sx: {
-              backdropFilter: "blur(4px)",
+              backdropFilter: "blur(4px) saturate(150%)",
               backgroundColor: "rgba(0, 0, 0, 0.6)",
             },
           },
@@ -1079,7 +1079,7 @@ export default function PersonFilesTab({ personId, personName }) {
               px: "6px",
               border: "1px solid",
               borderColor: "divider",
-              backdropFilter: "blur(6px)",
+              backdropFilter: "blur(6px) saturate(150%)",
             },
           },
         }}

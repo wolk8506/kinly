@@ -51,6 +51,7 @@ module.exports = (settingsStore) => {
           const photos = JSON.parse(content);
 
           photos.forEach((photo) => {
+            if (photo.archived) return;
             // ПРОВЕРКА 1: Если теги в массиве hashtags
             if (Array.isArray(photo.hashtags)) {
               photo.hashtags.forEach((tag) =>
@@ -407,6 +408,60 @@ module.exports = (settingsStore) => {
     },
   );
 
+  // Мягкое удаление: запись остаётся в photos.json с archived-флагом,
+  // файлы и face_references не трогаем — фото можно вернуть из корзины.
+  ipcMain.handle("photo:archive", async (event, personId, id) => {
+    let found = false;
+    await updatePhotosMeta(personId, (list) =>
+      list.map((p) => {
+        if (String(p.id) !== String(id) || p.archived) return p;
+        found = true;
+        return {
+          ...p,
+          archived: true,
+          archivedAt: new Date().toISOString(),
+        };
+      }),
+    );
+    return found;
+  });
+
+  ipcMain.handle("photo:restore", async (event, personId, id) => {
+    let found = false;
+    await updatePhotosMeta(personId, (list) =>
+      list.map((p) => {
+        if (String(p.id) !== String(id) || !p.archived) return p;
+        found = true;
+        const { archived, archivedAt, ...rest } = p;
+        return rest;
+      }),
+    );
+    return found;
+  });
+
+  // Все фото из корзины по всем владельцам — для вкладки «Фото» на /trash.
+  ipcMain.handle("photo:getTrashed", async () => {
+    const peopleDirPath = getPeopleRoot();
+    if (!fs.existsSync(peopleDirPath)) return [];
+
+    const result = [];
+    for (const id of fs.readdirSync(peopleDirPath)) {
+      const metaPath = path.join(peopleDirPath, id, "photos.json");
+      if (!fs.existsSync(metaPath)) continue;
+      try {
+        const photos = JSON.parse(fs.readFileSync(metaPath, "utf-8"));
+        for (const photo of photos) {
+          if (photo.archived) {
+            result.push({ ...photo, owner: Number(id) });
+          }
+        }
+      } catch {
+        continue;
+      }
+    }
+    return result;
+  });
+
   // ✅ 4. Удаление (всех копий)
   ipcMain.handle("photo:delete", async (event, personId, id) => {
     const paths = getUserPaths(personId);
@@ -491,6 +546,7 @@ module.exports = (settingsStore) => {
       if (fs.existsSync(mPath)) {
         const photos = JSON.parse(fs.readFileSync(mPath, "utf-8"));
         photos.forEach((p) => {
+          if (p.archived) return;
           if (
             p.owner === personId ||
             (p.people && p.people.includes(personId))
@@ -573,6 +629,7 @@ module.exports = (settingsStore) => {
 
       const photos = JSON.parse(fs.readFileSync(metaPath, "utf-8"));
       for (const photo of photos) {
+        if (photo.archived) continue;
         result.push({ ...photo, owner: Number(id) });
       }
     }

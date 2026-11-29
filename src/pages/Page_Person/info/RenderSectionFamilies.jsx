@@ -13,7 +13,12 @@ import ArrowForwardIosIcon from "@mui/icons-material/ArrowForwardIos";
 import { RenderSectionChildren } from "./RenderSectionChildren";
 import { RenderPersonItem } from "../info/RenderPersonItem";
 
-export const RenderSectionFamilies = ({ people = [], soloChildren = [] }) => {
+export const RenderSectionFamilies = ({
+  people = [],
+  soloChildren = [],
+  person = null,
+  allPeople = null,
+}) => {
   const [index, setIndex] = useState(0);
   const theme = useTheme();
 
@@ -68,7 +73,7 @@ export const RenderSectionFamilies = ({ people = [], soloChildren = [] }) => {
               px: 2,
               height: 30,
               borderRadius: "999px",
-              backdropFilter: "blur(4px)",
+              backdropFilter: "blur(4px) saturate(150%)",
               border: "1px solid",
               borderColor: "divider",
             }}
@@ -83,7 +88,7 @@ export const RenderSectionFamilies = ({ people = [], soloChildren = [] }) => {
               bgcolor: alpha(theme.palette.text.primary, 0.05),
               borderRadius: "999px",
               height: 30,
-              backdropFilter: "blur(4px)",
+              backdropFilter: "blur(4px) saturate(150%)",
               border: "1px solid",
               borderColor: "divider",
             }}
@@ -121,6 +126,15 @@ export const RenderSectionFamilies = ({ people = [], soloChildren = [] }) => {
             borderRadius: 4,
           };
 
+          // Номер брака = порядковый номер среди колонок-супругов
+          const unionOrdinal =
+            renderList
+              .slice(0, renderList.indexOf(item))
+              .filter((i) => i.type === "family").length + 1;
+          // Позиция в видимом ряду: первый видимый слот — левый,
+          // остальные — правый (не зависит от глобального номера брака).
+          const visibleSlotIndex = visibleItems.indexOf(item);
+
           if (item.type === "solo_children") {
             return (
               <Stack
@@ -130,7 +144,7 @@ export const RenderSectionFamilies = ({ people = [], soloChildren = [] }) => {
                 }, ...(Array.isArray(columnStyle) ? columnStyle : [columnStyle])]}>
                 <Divider
                   orientation="vertical"
-                  sx={{ height: renderList.length > 1 ? 124 : 0 }}
+                  sx={{ height: renderList.length > 1 ? 124 : 0, borderRightWidth: "2px" }}
                 />
 
                 <Box sx={{ width: "100%" }}>
@@ -167,6 +181,7 @@ export const RenderSectionFamilies = ({ people = [], soloChildren = [] }) => {
                   orientation="vertical"
                   sx={{
                     height: "60px",
+                    "&::before, &::after": { borderLeftWidth: "2px" },
                     "& .MuiDivider-wrapper": {
                       padding: "0 8px",
                       textTransform: "uppercase",
@@ -198,7 +213,16 @@ export const RenderSectionFamilies = ({ people = [], soloChildren = [] }) => {
                 {/* Секция супруга (не светится) */}
 
                 <Box sx={{ width: "360px", px: 1 }}>
-                  <RenderPersonItem p={fam.partner} link={true} />
+                  <RenderPersonItem
+                    p={fam.partner}
+                    link={true}
+                    unionWith={person}
+                    allPeople={allPeople}
+                    unionOrdinal={unionOrdinal}
+                    unionPopoverAlign={
+                      visibleSlotIndex === 0 ? "left" : "right"
+                    }
+                  />
                 </Box>
 
                 {/* Секция детей (СВЕТИТСЯ ТОЛЬКО ОНА) */}

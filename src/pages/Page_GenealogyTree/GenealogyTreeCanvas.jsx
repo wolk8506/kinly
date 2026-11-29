@@ -1065,8 +1065,8 @@ const mapGlassColumnSx = {
   bgcolor: "glass.surface",
   color: "text.primary",
   boxShadow: "0 2px 12px rgba(0,0,0,0.22)",
-  backdropFilter: "blur(8px)",
-  WebkitBackdropFilter: "blur(8px)",
+  backdropFilter: "blur(8px) saturate(150%)",
+  WebkitBackdropFilter: "blur(8px) saturate(150%)",
 };
 
 const mapGlassButtonSx = {
@@ -1085,8 +1085,8 @@ const mapGlassRoundButtonSx = {
   ...mapGlassButtonSx,
   borderRadius: "50%",
   bgcolor: "glass.surface",
-  backdropFilter: "blur(8px)",
-  WebkitBackdropFilter: "blur(8px)",
+  backdropFilter: "blur(8px) saturate(150%)",
+  WebkitBackdropFilter: "blur(8px) saturate(150%)",
   boxShadow: "0 2px 12px rgba(0,0,0,0.22)",
   "&:hover": { bgcolor: "glass.hover" },
 };

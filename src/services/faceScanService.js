@@ -12,6 +12,7 @@ import {
 import {
   normalizeFaceIndex,
   rebuildFaceIndex,
+  syncAvatarReferences,
 } from "../utils/faceIndex";
 
 let cancelRequested = false;
@@ -90,6 +91,7 @@ export async function runFaceScan(options, onProgress) {
   const total = targets.length;
 
   let index = normalizeFaceIndex(await window.faceAPI.loadIndex());
+  index = (await syncAvatarReferences(index)).index;
   const references = index.references;
 
   let processed = 0;

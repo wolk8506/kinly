@@ -1,5 +1,5 @@
 import React from "react";
-import { Box, Stack, Typography, Button } from "@mui/material";
+import { Box, Stack, Typography, Button, IconButton } from "@mui/material";
 import EditLocationAltIcon from "@mui/icons-material/EditLocationAlt";
 import EventIcon from "@mui/icons-material/Event";
 import PlaceOutlinedIcon from "@mui/icons-material/PlaceOutlined";
@@ -140,6 +140,19 @@ export default function MapPointPopup({
                   </Typography>
                 )}
               </Box>
+              {editable && p.kind !== "external" && onEditLocation && (
+                <IconButton
+                  size="small"
+                  title="Исправить место"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onEditLocation(p);
+                  }}
+                  sx={{ color: "text.secondary", flexShrink: 0 }}
+                >
+                  <EditLocationAltIcon sx={{ fontSize: 16 }} />
+                </IconButton>
+              )}
             </Box>
           ))}
         </Stack>

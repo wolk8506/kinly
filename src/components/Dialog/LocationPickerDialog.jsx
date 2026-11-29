@@ -13,8 +13,10 @@ import {
   Tooltip,
   Snackbar,
   useTheme,
+  alpha,
 } from "@mui/material";
 import SearchIcon from "@mui/icons-material/Search";
+import ClearIcon from "@mui/icons-material/Clear";
 import PlaceIcon from "@mui/icons-material/Place";
 import MoreHorizIcon from "@mui/icons-material/MoreHoriz";
 import FullscreenIcon from "@mui/icons-material/Fullscreen";
@@ -155,6 +157,8 @@ export default function LocationPickerDialog({
   const theme = useTheme();
   const mapBoxRef = useRef(null);
   const compactRectRef = useRef(null);
+  // Родитель/позиция карты в DOM — для возврата после разворота в body.
+  const mapHomeRef = useRef(null);
   // Последняя известная своя позиция — для стартового центрирования карты.
   const [myPos, setMyPos] = useState(() => {
     try {
@@ -405,6 +409,10 @@ export default function LocationPickerDialog({
     if (!el) return;
     const rect = el.getBoundingClientRect();
     compactRectRef.current = rect;
+    // Переносим в body: fixed внутри Dialog paper клипается
+    // backdrop-filter/overflow и считается не от окна.
+    mapHomeRef.current = { parent: el.parentNode, next: el.nextSibling };
+    document.body.appendChild(el);
     applyFixedRect(el, rect);
     setExpanded(true);
     setPinned(true);
@@ -438,6 +446,11 @@ export default function LocationPickerDialog({
       });
     });
     setTimeout(() => {
+      const home = mapHomeRef.current;
+      if (home?.parent) {
+        home.parent.insertBefore(el, home.next);
+        mapHomeRef.current = null;
+      }
       clearFixedRect(el);
       setPinned(false);
     }, 380);
@@ -477,6 +490,24 @@ export default function LocationPickerDialog({
   const glassBg = theme.palette.glass.surface;
   const glassFg = theme.palette.text.primary;
   const hoverBg = theme.palette.glass.hover;
+  // Общий стиль поля поиска-«пилюли» (карта и диалог).
+  const searchInputSx = {
+    "& .MuiOutlinedInput-root": {
+      height: 36,
+      borderRadius: "999px",
+      bgcolor: (theme) => alpha(theme.palette.glass.surface, 0.45),
+      backdropFilter: "blur(8px) saturate(150%)",
+      WebkitBackdropFilter: "blur(8px) saturate(150%)",
+      fontSize: "0.85rem",
+      color: glassFg,
+      "& fieldset": { borderColor: "divider" },
+      "&:hover fieldset": { borderColor: "text.disabled" },
+      "&.Mui-focused fieldset": {
+        borderColor: "primary.main",
+        borderWidth: 1,
+      },
+    },
+  };
 
   return (
     <Dialog
@@ -550,6 +581,58 @@ export default function LocationPickerDialog({
             locating={locating}
             sx={{ position: "absolute", top: 12, right: 12, zIndex: 1000 }}
           />
+          {/* Поиск места на развёрнутой карте */}
+          {expanded && (
+            <TextField
+              size="small"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") handleSearch();
+              }}
+              placeholder="Найти место"
+              sx={{
+                position: "absolute",
+                top: 12,
+                left: "50%",
+                transform: "translateX(-50%)",
+                width: 320,
+                maxWidth: "70vw",
+                zIndex: 1000,
+                ...searchInputSx,
+              }}
+              slotProps={{
+                input: {
+                  startAdornment: (
+                  <InputAdornment position="start">
+                    <IconButton
+                      size="small"
+                      onClick={handleSearch}
+                      disabled={!query.trim() || searching}
+                      sx={{ ml: -0.5 }}
+                    >
+                      <SearchIcon sx={{ fontSize: 18, color: "text.secondary" }} />
+                    </IconButton>
+                  </InputAdornment>
+                ),
+                endAdornment: (
+                  <>
+                    {searching && <CircularProgress size={16} sx={{ mr: 0.5 }} />}
+                    {query && (
+                      <IconButton
+                        size="small"
+                        onClick={() => setQuery("")}
+                        sx={{ mr: -0.5 }}
+                      >
+                        <ClearIcon sx={{ fontSize: 16, color: "text.secondary" }} />
+                      </IconButton>
+                    )}
+                  </>
+                ),
+                },
+              }}
+            />
+          )}
           <Tooltip title={expanded ? "Свернуть" : "Развернуть"} placement="right">
             <Box
               onClick={expanded ? handleCollapse : handleExpand}
@@ -570,8 +653,8 @@ export default function LocationPickerDialog({
                 color: glassFg,
                 bgcolor: glassBg,
                 boxShadow: "0 2px 12px rgba(0,0,0,0.22)",
-                backdropFilter: "blur(8px)",
-                WebkitBackdropFilter: "blur(8px)",
+                backdropFilter: "blur(8px) saturate(150%)",
+                WebkitBackdropFilter: "blur(8px) saturate(150%)",
                 transition: "background-color 160ms ease",
                 // Кликабельность поверх невидимой шапки (frameless-окно).
                 WebkitAppRegion: "no-drag",
@@ -664,27 +747,40 @@ export default function LocationPickerDialog({
           onKeyDown={(e) => {
             if (e.key === "Enter") handleSearch();
           }}
-          sx={hiddenSx}
+          sx={{
+            ...hiddenSx,
+            ...searchInputSx,
+          }}
           slotProps={{
             input: {
               startAdornment: (
                 <InputAdornment position="start">
                   <IconButton
                     size="small"
-                    edge="start"
                     onClick={handleSearch}
                     disabled={searching || !query.trim()}
-                    sx={{ color: "inherit" }}
+                    sx={{ ml: -0.5 }}
                   >
-                    {searching ? (
-                      <CircularProgress size={16} color="inherit" />
-                    ) : (
-                      <SearchIcon fontSize="small" />
-                    )}
+                    <SearchIcon sx={{ fontSize: 18, color: "text.secondary" }} />
                   </IconButton>
                 </InputAdornment>
               ),
-              sx: { borderRadius: "12px" },
+              endAdornment: (
+                <>
+                  {searching && (
+                    <CircularProgress size={16} sx={{ mr: 0.5 }} />
+                  )}
+                  {query && (
+                    <IconButton
+                      size="small"
+                      onClick={() => setQuery("")}
+                      sx={{ mr: -0.5 }}
+                    >
+                      <ClearIcon sx={{ fontSize: 16, color: "text.secondary" }} />
+                    </IconButton>
+                  )}
+                </>
+              ),
             }
           }}
         />

@@ -2785,7 +2785,7 @@ export default function BiographySection({
                             borderRadius: "10px",
                             bgcolor: (theme) =>
                               alpha(theme.palette.common.black, 0.78),
-                            backdropFilter: "blur(10px)",
+                            backdropFilter: "blur(10px) saturate(150%)",
                             color: "#fff",
                             fontSize: 12.5,
                             lineHeight: 1.45,
@@ -2835,7 +2835,7 @@ export default function BiographySection({
                         px: "6px",
                         border: "1px solid",
                         borderColor: "divider",
-                        backdropFilter: "blur(6px)",
+                        backdropFilter: "blur(6px) saturate(150%)",
                       },
                     },
                   }}
@@ -2932,7 +2932,7 @@ export default function BiographySection({
                         px: "6px",
                         border: "1px solid",
                         borderColor: "divider",
-                        backdropFilter: "blur(6px)",
+                        backdropFilter: "blur(6px) saturate(150%)",
                       },
                     },
                   }}
@@ -3221,7 +3221,7 @@ export default function BiographySection({
                         px: "6px",
                         border: "1px solid",
                         borderColor: "divider",
-                        backdropFilter: "blur(6px)",
+                        backdropFilter: "blur(6px) saturate(150%)",
                       },
                     },
                   }}
@@ -3433,7 +3433,7 @@ export default function BiographySection({
           backdrop: {
             sx: {
               backgroundColor: "rgba(0, 0, 0, 0.9)",
-              backdropFilter: "blur(8px)",
+              backdropFilter: "blur(8px) saturate(150%)",
             },
           },
 
@@ -3464,7 +3464,7 @@ export default function BiographySection({
         >
           <Box
             sx={{
-              backdropFilter: "blur(4px)",
+              backdropFilter: "blur(4px) saturate(150%)",
               display: "inline-flex",
               alignItems: "center",
               bgcolor: "rgba(0, 0, 0, 0.4)",

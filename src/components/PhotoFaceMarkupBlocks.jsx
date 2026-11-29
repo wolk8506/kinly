@@ -473,8 +473,8 @@ export function FaceTagPicker({ theme, options, option, hint = false, onPick }) 
                 theme.palette.mode === "dark"
                   ? "rgba(31, 31, 31, 0.72)"
                   : alpha(theme.palette.background.paper, 0.88),
-              backdropFilter: "blur(12px) saturate(140%)",
-              WebkitBackdropFilter: "blur(12px) saturate(140%)",
+              backdropFilter: "blur(12px) saturate(150%)",
+              WebkitBackdropFilter: "blur(12px) saturate(150%)",
               border: "1px solid",
               borderColor: theme.palette.glass?.border ?? "divider",
               py: 0.5,

@@ -120,6 +120,10 @@ contextBridge.exposeInMainWorld("photoAPI", {
       await blob.arrayBuffer(),
     ),
   delete: (personId, id) => ipcRenderer.invoke("photo:delete", personId, id),
+  archive: (personId, id) => ipcRenderer.invoke("photo:archive", personId, id),
+  restore: (personId, id) =>
+    ipcRenderer.invoke("photo:restore", personId, id),
+  getTrashed: () => ipcRenderer.invoke("photo:getTrashed"),
   selectFile: () => ipcRenderer.invoke("photo:selectFile"),
   getAllGlobal: () => ipcRenderer.invoke("photo:getAllGlobal"),
   // переместить фото в папку нового владельца
@@ -147,6 +151,7 @@ contextBridge.exposeInMainWorld("photoAPI", {
 
 contextBridge.exposeInMainWorld("faceAPI", {
   loadIndex: () => ipcRenderer.invoke("face:loadIndex"),
+  getAvatarStamps: () => ipcRenderer.invoke("face:getAvatarStamps"),
   saveIndex: (index) => ipcRenderer.invoke("face:saveIndex", index),
   saveScanState: (scanState) =>
     ipcRenderer.invoke("face:saveScanState", scanState),

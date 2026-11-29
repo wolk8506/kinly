@@ -57,23 +57,19 @@ export default function ConfirmDialog({
         </DialogTitle>
       )}
       <DialogContent sx={{ px: "20px", pt: "12px", pb: 0 }}>
-        {typeof message === "string" ? (
-          <DialogContentText
-            sx={{
-              m: 0,
-              fontSize: "0.75rem",
-              lineHeight: 1.5,
-              color: (t) => alpha(t.palette.text.primary, 0.8),
-              whiteSpace: "pre-line",
-              overflowWrap: "anywhere",
-              wordBreak: "break-word",
-            }}
-          >
-            {message}
-          </DialogContentText>
-        ) : (
-          message
-        )}
+        <DialogContentText
+          sx={{
+            m: 0,
+            fontSize: "0.75rem",
+            lineHeight: 1.5,
+            color: (t) => alpha(t.palette.text.primary, 0.8),
+            whiteSpace: "pre-line",
+            overflowWrap: "anywhere",
+            wordBreak: "break-word",
+          }}
+        >
+          {message}
+        </DialogContentText>
         {warning && (
           <Box
             sx={{

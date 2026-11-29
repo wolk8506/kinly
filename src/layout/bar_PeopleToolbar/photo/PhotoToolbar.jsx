@@ -9,6 +9,7 @@ import LayersClearIcon from "@mui/icons-material/LayersClear";
 import ExpandingSearch from "../../../components/ExpandingSearch";
 import ExpandingAddPhotoButton from "./ExpandingAddPhotoButton";
 import GalleryGroupSortCluster from "../../bar_GlobalPhotoGallery/GalleryGroupSortCluster";
+import GalleryTrashButton from "../../bar_GlobalPhotoGallery/GalleryTrashButton";
 import {
   toolbarClusterSx,
   toolbarDragSpacerSx,
@@ -55,6 +56,7 @@ export default function PhotoToolbar({
     <Stack direction="row" sx={toolbarRowSx}>
       <Box sx={toolbarClusterSx}>
         <ExpandingAddPhotoButton onToggle={onAddPhoto} />
+        <GalleryTrashButton />
       </Box>
 
       <Box sx={toolbarDragSpacerSx} />

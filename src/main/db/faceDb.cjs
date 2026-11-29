@@ -10,6 +10,7 @@ const {
 } = require("../config.cjs");
 const MIGRATION_META_KEY = "face_index_migrated";
 const FACE_INDEX_VERSION_META_KEY = "face_index_version";
+const AVATAR_STAMPS_META_KEY = "face_avatar_stamps";
 
 let dbInstance = null;
 
@@ -18,6 +19,7 @@ function createEmptyIndex() {
     version: 1,
     references: [],
     scanState: null,
+    avatarStamps: {},
   };
 }
 
@@ -121,10 +123,16 @@ function normalizeFaceIndex(index) {
     dedupedByKey.set(buildReferenceKey(reference), reference);
   }
 
+  const avatarStamps =
+    index.avatarStamps && typeof index.avatarStamps === "object"
+      ? index.avatarStamps
+      : {};
+
   return {
     version: Number(index.version) > 0 ? Number(index.version) : 1,
     references: Array.from(dedupedByKey.values()),
     scanState: index.scanState ?? null,
+    avatarStamps,
   };
 }
 
@@ -407,6 +415,10 @@ function loadFaceIndex() {
     version: Number.isFinite(versionMeta) && versionMeta > 0 ? versionMeta : 1,
     references: readReferences(db),
     scanState: readScanState(db),
+    avatarStamps: safeJsonParse(
+      readMeta(db, AVATAR_STAMPS_META_KEY),
+      {},
+    ),
   };
 }
 
@@ -418,6 +430,11 @@ function saveFaceIndex(index) {
     replaceReferencesTx(db, normalized.references);
     replaceScanStateTx(db, normalized.scanState);
     writeMeta(db, FACE_INDEX_VERSION_META_KEY, normalized.version);
+    writeMeta(
+      db,
+      AVATAR_STAMPS_META_KEY,
+      JSON.stringify(normalized.avatarStamps || {}),
+    );
   });
 
   persistTransaction();

@@ -340,7 +340,7 @@ export default function PhotoFaceOverlay({
               pointerEvents: "none",
               textShadow: "0 1px 2px rgba(0,0,0,0.9), 0 0 10px rgba(0,0,0,0.45)",
               letterSpacing: "0.01em",
-              backdropFilter: "blur(2px)",
+              backdropFilter: "blur(2px) saturate(150%)",
             }}
           >
             {label}
