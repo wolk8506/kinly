@@ -36,7 +36,6 @@ import PhotoMetaDialog from "../../components/Dialog/PhotoMetaDialog";
 import PhotoUploadDialog from "../../components/Dialog/PhotoUploadDialog";
 import { buildPhotoAttendeesText } from "../../utils/photoFaces";
 import { useModalStore } from "../../store/useModalStore";
-import { useSettingsStore } from "../../store/useSettingsStore";
 import { usePhotoInspectorStore } from "../../store/usePhotoInspectorStore";
 import { useLayoutStore } from "../../store/useLayoutStore";
 import {
@@ -81,11 +80,6 @@ export default function GlobalPhotoGallery({
   const scrollAreaRef = useRef(null);
 
   const [allExternal, setAllExternal] = useState([]);
-
-  // Домашний человек определяет, чьи снимки можно удалять из общей ленты.
-  const homePersonId = useSettingsStore(
-    (state) => state.appSettings.homePersonId,
-  );
 
   useEffect(() => {
     window.externalAPI?.getAll().then((data) => setAllExternal(data || []));
@@ -185,17 +179,9 @@ export default function GlobalPhotoGallery({
     toggleMaximize: handleMaximizeWindow,
   } = useGalleryViewer({ displayList, flattenedRows, virtuosoRef });
 
-  // Удалять здесь можно снимки домашнего человека — тот же порядок, что и на
-  // странице человека, чтобы удаление не зависел от того, откуда смотрят.
-  const { canDelete, requestDelete, confirmProps } = useGalleryDelete({
-    viewerId: homePersonId,
-    setPhotos,
-    dropPaths,
-  });
-
   const getOwnerName = useCallback(
     (ownerId) => {
-      const person = allPeople?.find((x) => x.id === ownerId);
+      const person = allPeople?.find((x) => String(x.id) === String(ownerId));
       if (!person) return "Неизвестно";
       return `${person.lastName || person.maidenName || ""} ${
         person.firstName || ""
@@ -203,6 +189,30 @@ export default function GlobalPhotoGallery({
     },
     [allPeople],
   );
+
+  // Удалять можно снимки любого человека — окно подтверждения называет
+  // владельца, чтобы было видно, чьё фото уйдёт.
+  const { canDelete, requestDelete, pendingPhoto, confirmProps } =
+    useGalleryDelete({
+      allowAny: true,
+      setPhotos,
+      dropPaths,
+    });
+
+  const pendingOwner = useMemo(() => {
+    if (pendingPhoto?.owner == null) return null;
+    return (
+      allPeople?.find(
+        (p) => String(p.id) === String(pendingPhoto.owner),
+      ) || null
+    );
+  }, [pendingPhoto, allPeople]);
+
+  const pendingOwnerName = pendingOwner
+    ? `${pendingOwner.lastName || pendingOwner.maidenName || ""} ${
+        pendingOwner.firstName || ""
+      }`.trim() || "Без имени"
+    : "Неизвестно";
 
   const { activeGroupIndex, handleRangeChanged, scrubberMode } =
     useGalleryScrubber({ groupBy, groupCounts });
@@ -348,7 +358,7 @@ export default function GlobalPhotoGallery({
                 bgcolor: alpha(theme.palette.background.paper, 0.4),
                 border: "1px solid",
                 borderColor: "divider",
-                backdropFilter: "blur(10px)",
+                backdropFilter: "blur(10px) saturate(150%)",
                 boxShadow: "0 8px 32px rgba(0,0,0,0.1)",
                 textAlign: "center",
               }}
@@ -461,7 +471,7 @@ export default function GlobalPhotoGallery({
                     alignItems: "center",
                     justifyContent: "space-between",
                     bgcolor: alpha(theme.palette.background.default, 0.9),
-                    backdropFilter: "blur(4px)",
+                    backdropFilter: "blur(4px) saturate(150%)",
                     borderBottom: "1px solid divider",
                   }}
                 >
@@ -515,7 +525,7 @@ export default function GlobalPhotoGallery({
                         onDownload={onDownload}
                         canDelete={canDelete(item)}
                         onDelete={requestDelete}
-                        personId={homePersonId}
+                        personId="onVisible"
                       />
                     </Box>
                   );
@@ -592,7 +602,26 @@ export default function GlobalPhotoGallery({
         onPhotoAdded={handlePhotoAdded}
       />
 
-      <ConfirmDialog {...confirmProps} />
+      <ConfirmDialog
+        {...confirmProps}
+        message={
+          pendingPhoto ? (
+            <>
+              Фото{" "}
+              <Box component="span" sx={{ fontWeight: 700 }}>
+                {pendingPhoto.filename}
+              </Box>{" "}
+              у{" "}
+              <Box component="span" sx={{ fontWeight: 700 }}>
+                {pendingPhoto.owner} :: {pendingOwnerName}
+              </Box>{" "}
+              будет перемещено в корзину.
+            </>
+          ) : (
+            confirmProps.message
+          )
+        }
+      />
     </Box>
   );
 }

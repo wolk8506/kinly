@@ -1,7 +1,7 @@
 {
   "name": "kinly",
   "productName": "Kinly",
-  "version": "1.15.0",
+  "version": "1.16.0",
   "main": "src/main/index.cjs",
   "type": "module",
   "description": "Генеалогическое приложение",
@@ -9,6 +9,7 @@
   "license": "Proprietary",
   "scripts": {
     "dev": "concurrently \"vite\" \"cross-env NODE_ENV=development electron .\"",
+    "start": "electron .",
     "build:react": "vite build",
     "build:electron": "node scripts/build-with-progress.mjs --publish never",
     "predist:mac": "node build/dmg/make-background.mjs",
@@ -20,9 +21,9 @@
     "dist:win": "node scripts/build-with-progress.mjs --win --x64 --publish never",
     "dist:linux": "node scripts/build-with-progress.mjs --linux --x64 --publish never",
     "mock:library": "node scripts/make-mock-library/make-mock-library.mjs",
+    "screenshots": "node scripts/screenshots/take-screenshots.mjs",
     "create:icon:macos": "node scripts/create_Icom_MacOS/create-Imon-MacOS.mjs",
     "build": "npm run build:react && npm run build:electron",
-    "start": "electron .",
     "test": "vitest run --exclude tests/main/mockLibraryImport.test.mjs --exclude tests/main/importRoundTrip.test.mjs",
     "test:unit": "npm test",
     "test:full": "vitest run",
@@ -90,6 +91,7 @@
     "electron": "^45.3.2",
     "electron-builder": "^26.18.0",
     "node-abi": "^4.40.0",
+    "playwright-core": "^1.65.1",
     "vite": "^8.3.8",
     "vitest": "^3.2.7"
   },
@@ -171,8 +173,12 @@
       "installerSidebar": "build/win/installerSidebar.bmp"
     },
     "linux": {
-      "target": "AppImage",
-      "icon": "build/icons/256x256.png"
+      "target": [
+        "deb"
+      ],
+      "icon": "build/icons/icon.png",
+      "category": "Utility",
+      "maintainer": "nebula.9371"
     }
   }
 }

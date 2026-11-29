@@ -25,6 +25,7 @@ export const RenderSectionChildren = ({
         orientation="vertical"
         sx={{
           height: "60px",
+          "&::before, &::after": { borderLeftWidth: "2px" },
           "& .MuiDivider-wrapper": {
             padding: "0 8px",
           },

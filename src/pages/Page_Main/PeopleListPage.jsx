@@ -75,7 +75,7 @@ function ListEmpty({ avatar, glow, title, text, actions }) {
           bgcolor: alpha(theme.palette.background.paper, 0.4),
           border: "1px solid",
           borderColor: "divider",
-          backdropFilter: "blur(10px)",
+          backdropFilter: "blur(10px) saturate(150%)",
           boxShadow: "0 8px 32px rgba(0,0,0,0.1)",
         }}
       >
@@ -528,7 +528,7 @@ export default function PeopleListPage({
                   alignItems: "center",
                   gap: 1.5,
                   bgcolor: alpha(theme.palette.background.default, 0.4),
-                  backdropFilter: "blur(12px)",
+                  backdropFilter: "blur(12px) saturate(150%)",
                   mx: -1,
                   px: 2,
                   borderRadius: "16px",

@@ -13,10 +13,13 @@ import PersonIcon from "@mui/icons-material/Person";
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 import PeopleAltIcon from "@mui/icons-material/PeopleAlt";
 import PersonPinCircleIcon from "@mui/icons-material/PersonPinCircle";
+import EventIcon from "@mui/icons-material/Event";
+import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
 
 import FingerprintIcon from "@mui/icons-material/Fingerprint"; // Или Fingerprint, или Dna
 import CakeOutlinedIcon from "@mui/icons-material/CakeOutlined";
 import ChurchOutlinedIcon from "@mui/icons-material/ChurchOutlined";
+import SegmentedTabs from "../../../components/SegmentedTabs";
 import { useSettingsStore } from "../../../store/useSettingsStore";
 import PersonAvatar from "../../../components/PersonAvatar";
 import AvatarPreviewDialog from "../../../components/Dialog/AvatarPreviewDialog";
@@ -30,7 +33,7 @@ import { RenderSectionFamilies } from "../info/RenderSectionFamilies";
 import PersonFacts from "../Facts/PersonFacts";
 import FactsEditorDialog from "../Facts/FactsEditorDialog";
 // Event
-import PersonEvents from "../Event/PersonEvents";
+import PersonEventsTimeline from "../Event/PersonEventsTimeline";
 import EventEditorDialog from "../Event/EventEditorDialog";
 import EventCopyDialog from "../Event/EventCopyDialog";
 // Function
@@ -78,6 +81,8 @@ export default function Info({
   const [hasAvatarImage, setHasAvatarImage] = useState(false);
   const [isFlipped, setIsFlipped] = React.useState(false);
   const [copyDialogOpen, setCopyDialogOpen] = useState(false);
+  // Правая панель: вкладки «События»/«Факты»
+  const [rightTab, setRightTab] = useState("events");
 
   // Сбрасываем переворот при смене персоны
   useEffect(() => setIsFlipped(false), [person.id]);
@@ -170,13 +175,12 @@ export default function Info({
         bgcolor: "transparent",
         minWidth: "1134px", // Electron limit // ! 1300
         containerType: "inline-size", // ДОБАВИТЬ ЭТО
-        pt: 1,
       }}
     >
       <Stack
         direction="row"
         sx={{
-          height: "calc(100vh - 68px)",
+          height: "calc(100vh - 50px)",
           // maxWidth: "1920px",
           // width: "1210px",
           width: "clamp(1220px, (100cqi - 1300px) * 9999, 1920px)",
@@ -190,7 +194,7 @@ export default function Info({
       >
         {/* ЛЕВЫЙ БЛОК (Инфо) - Фиксированный 802px */}
         <Stack
-          spacing={0.3}
+          spacing={0}
           sx={{
             alignItems: "center",
 
@@ -226,13 +230,15 @@ export default function Info({
           <RenderSectionParent
             title={"Родители"}
             people={[father, mother].filter(Boolean)}
+            allPeople={allPeople}
           />
 
           <Box
             sx={{
               perspective: "1500px", // Глубина 3D-эффекта
               width: 770,
-              minHeight: 380, // Фиксируем высоту, чтобы при перевороте не прыгало
+              minHeight: 330, // Фиксируем высоту, чтобы при перевороте не прыгало
+              mt: father || mother ? 0 : 1, // Отступ, если блока родителей нет
             }}
           >
             {isHome && (
@@ -459,26 +465,29 @@ export default function Info({
                       </Typography>
                     </Stack>
 
-                    {/* КНОПКА ПЕРЕВОРОТА */}
-                    {Array.isArray(siblings) && siblings.length > 0 && (
-                      <Button
-                        onClick={() => setIsFlipped(true)}
-                        variant="contained"
-                        size="small"
-                        sx={{
-                          alignSelf: "flex-start",
-                          mt: 1,
-                          borderRadius: "12px",
-                          bgcolor: "action.selected",
-                          color: "text.primary",
-                        }}
-                        startIcon={<PeopleAltIcon />}
-                      >
-                        {getSiblingsButtonLabel(siblings)} ({siblings.length})
-                      </Button>
-                    )}
                   </Stack>
                 </Stack>
+
+                {/* КНОПКА ПЕРЕВОРОТА — в правом нижнем углу карточки */}
+                {Array.isArray(siblings) && siblings.length > 0 && (
+                  <Button
+                    onClick={() => setIsFlipped(true)}
+                    variant="contained"
+                    size="small"
+                    sx={{
+                      position: "absolute",
+                      right: 16,
+                      bottom: 16,
+                      borderRadius: "12px",
+                      bgcolor: "action.selected",
+                      color: "text.primary",
+                      zIndex: 1,
+                    }}
+                    startIcon={<PeopleAltIcon />}
+                  >
+                    {getSiblingsButtonLabel(siblings)} ({siblings.length})
+                  </Button>
+                )}
               </Paper>
 
               {/* --- ОБРАТНАЯ СТОРОНА (СИБЛИНГИ) --- */}
@@ -495,8 +504,10 @@ export default function Info({
                   transform: "rotateY(180deg)", // Изначально развернута
                   borderRadius: "24px",
                   border: "1px solid",
-                  borderColor: "primary.main",
+                  borderColor: "divider",
                   display: "flex",
+                  flexDirection: "column",
+                  bgcolor: "background.paper",
                   flexDirection: "column",
                   bgcolor: "background.paper",
                 }}
@@ -507,7 +518,7 @@ export default function Info({
                   sx={{
                     justifyContent: "space-between",
                     alignItems: "center",
-                    mb: 2
+                    mb: 0.5
                   }}>
                   <Typography
                     variant="h6"
@@ -536,6 +547,7 @@ export default function Info({
                     display: "grid",
                     gridTemplateColumns: "repeat(2, 1fr)", // В два столбца
                     gap: 2,
+                    pt: 2, // место для чипа родства над карточкой
                     overflowY: "auto",
                     pr: 1,
                     maxHeight: "300px",
@@ -564,6 +576,8 @@ export default function Info({
             }}>
             <RenderSectionFamilies
               key={person.id}
+              person={person}
+              allPeople={allPeople}
               title={person.gender === "male" ? "Супруга" : "Супруг"}
               people={families}
               soloChildren={soloChildren}
@@ -581,7 +595,9 @@ export default function Info({
             */
             width: "clamp(386px, calc(370px + (100cqi - 1247px)), 650px)",
             flexShrink: 0,
-            height: "100%",
+            height: "calc(100% - 16px)",
+            mt: 1,
+            mb: 1,
             border: "1px solid",
             borderColor: "divider",
             borderRadius: "16px",
@@ -593,58 +609,62 @@ export default function Info({
             transition: "width 240ms ease", // Плавный ресайз
           }}
         >
-          <Box
-            sx={{
-              flex: 1,
-              display: "flex",
-              flexDirection: "column",
-              minHeight: 0,
-              p: 1.5,
-            }}
-          >
-            <Typography
-              variant="overline"
-              color="primary"
-              sx={{ fontWeight: 700, mb: 1, px: 1 }}
-            >
-              Хронология событий
-            </Typography>
-            <Box sx={{ flex: 1, overflowY: "auto" }}>
-              <PersonEvents
-                allPeople={allPeople}
-                birthday={person.birthday}
-                events={safeEvents}
-                onAdd={openAddEvent}
-                onEdit={openEditEvent}
-              />
-            </Box>
+          {/* ШАПКА: вкладки «События» / «Факты» — как в InspectorPanel главной */}
+          <Box sx={{ p: 2, pb: 1.5, display: "flex", alignItems: "center" }}>
+            <SegmentedTabs
+              tabs={[
+                {
+                  id: "events",
+                  label: "События",
+                  icon: EventIcon,
+                  count: safeEvents.length,
+                },
+                {
+                  id: "facts",
+                  label: "Факты",
+                  icon: InfoOutlinedIcon,
+                  count: safeFacts.length,
+                },
+              ]}
+              value={rightTab}
+              onChange={setRightTab}
+            />
           </Box>
 
-          <Divider />
-
           <Box
             sx={{
               flex: 1,
               display: "flex",
               flexDirection: "column",
               minHeight: 0,
-              p: 1.5,
+              px: 1.5,
+              pb: 1.5,
             }}
           >
-            <Typography
-              variant="overline"
-              color="secondary"
-              sx={{ fontWeight: 700, mb: 1, px: 1 }}
+            <Box
+              sx={{
+                flex: 1,
+                minHeight: 0,
+                display: "flex",
+                flexDirection: "column",
+              }}
             >
-              Интересные факты
-            </Typography>
-            <Box sx={{ flex: 1, overflowY: "auto" }}>
-              <PersonFacts
-                person={person}
-                facts={safeFacts}
-                onAdd={openAddFact}
-                onEdit={openEditFact}
-              />
+              {rightTab === "events" ? (
+                <PersonEventsTimeline
+                  allPeople={allPeople}
+                  birthday={person.birthday}
+                  events={safeEvents}
+                  onAdd={openAddEvent}
+                  onEdit={openEditEvent}
+                />
+              ) : (
+                <PersonFacts
+                  person={person}
+                  facts={safeFacts}
+                  onAdd={openAddFact}
+                  onEdit={openEditFact}
+                />
+              )}
             </Box>
           </Box>
         </Stack>

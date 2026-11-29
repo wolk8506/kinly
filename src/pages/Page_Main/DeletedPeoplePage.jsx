@@ -27,13 +27,15 @@ export default function DeletedPeoplePage() {
   const theme = useTheme();
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
-  const tab = searchParams.get("tab") === "external" ? "external" : "people";
+  const tabParam = searchParams.get("tab");
+  const tab = ["external", "photos"].includes(tabParam) ? tabParam : "people";
 
   const refreshArchiveStatus = usePeopleListStore(
     (state) => state.refreshArchiveStatus,
   );
   const [archivedPeople, setArchivedPeople] = useState([]);
   const [archivedExternal, setArchivedExternal] = useState([]);
+  const [archivedPhotos, setArchivedPhotos] = useState([]);
   const [allPeople, setAllPeople] = useState([]);
   const [allExternal, setAllExternal] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -43,14 +45,16 @@ export default function DeletedPeoplePage() {
 
   const loadData = async () => {
     setLoading(true);
-    const [people, external] = await Promise.all([
+    const [people, external, trashedPhotos] = await Promise.all([
       window.peopleAPI.getAll(),
       window.externalAPI.getAll(),
+      window.photoAPI.getTrashed(),
     ]);
     setAllPeople(people || []);
     setAllExternal(external || []);
     setArchivedPeople((people || []).filter((p) => p.archived));
     setArchivedExternal((external || []).filter((e) => e.archived));
+    setArchivedPhotos(trashedPhotos || []);
     await refreshArchiveStatus();
     setLoading(false);
   };
@@ -60,7 +64,7 @@ export default function DeletedPeoplePage() {
   }, []);
 
   const handleTabChange = (_, value) => {
-    setSearchParams(value === "external" ? { tab: "external" } : {});
+    setSearchParams(value === "people" ? {} : { tab: value });
   };
 
   const handleRestorePerson = async (id) => {
@@ -190,7 +194,58 @@ export default function DeletedPeoplePage() {
     });
   };
 
-  const totalCount = archivedPeople.length + archivedExternal.length;
+  const handleRestorePhoto = async (photo) => {
+    await window.photoAPI.restore(photo.owner, photo.id);
+    setArchivedPhotos((prev) =>
+      prev.filter((p) => String(p.id) !== String(photo.id)),
+    );
+    await refreshArchiveStatus();
+
+    addNotification({
+      timestamp: new Date().toISOString(),
+      title: "Восстановление",
+      message: `Фото «${photo.filename}» возвращено в галерею`,
+      type: "success",
+      category: "trash",
+    });
+  };
+
+  const handleDeletePhotoForever = async (photo) => {
+    if (
+      !window.confirm(
+        `Удалить фото «${photo.filename}» навсегда? Это действие необратимо.`,
+      )
+    ) {
+      return;
+    }
+
+    await window.photoAPI.delete(photo.owner, photo.id);
+    setArchivedPhotos((prev) =>
+      prev.filter((p) => String(p.id) !== String(photo.id)),
+    );
+    await refreshArchiveStatus();
+
+    addNotification({
+      timestamp: new Date().toISOString(),
+      title: "Полное удаление",
+      message: "Фото полностью удалено",
+      type: "error",
+      category: "trash",
+    });
+  };
+
+  const getPhotoOwnerLabel = (ownerId) => {
+    const person = allPeople.find((p) => String(p.id) === String(ownerId));
+    const name = person
+      ? `${person.lastName || person.maidenName || ""} ${
+          person.firstName || ""
+        }`.trim()
+      : "";
+    return `${ownerId} :: ${name || "Неизвестно"}`;
+  };
+
+  const totalCount =
+    archivedPeople.length + archivedExternal.length + archivedPhotos.length;
 
   if (loading) {
     return (
@@ -231,7 +286,7 @@ export default function DeletedPeoplePage() {
             bgcolor: alpha(theme.palette.background.paper, 0.4),
             border: "1px solid",
             borderColor: "divider",
-            backdropFilter: "blur(10px)",
+            backdropFilter: "blur(10px) saturate(150%)",
             boxShadow: "0 8px 32px rgba(0,0,0,0.1)",
           }}
         >
@@ -272,8 +327,8 @@ export default function DeletedPeoplePage() {
                 variant="body1"
                 sx={{ color: "text.secondary", maxWidth: 360, mx: "auto" }}
               >
-                Здесь временно хранятся люди и записи справочника, которые вы
-                переместили из основных списков.
+                Здесь временно хранятся люди, записи справочника и фото,
+                которые вы переместили из основных списков.
               </Typography>
             </Box>
 
@@ -343,7 +398,7 @@ export default function DeletedPeoplePage() {
               color: "text.secondary",
               display: "block"
             }}>
-            Удалённые люди и записи справочника
+            Удалённые люди, записи справочника и фото
           </Typography>
         </Box>
       </Box>
@@ -358,6 +413,7 @@ export default function DeletedPeoplePage() {
           value="external"
           label={`Справочник (${archivedExternal.length})`}
         />
+        <Tab value="photos" label={`Фото (${archivedPhotos.length})`} />
       </Tabs>
 
       {tab === "people" && (
@@ -401,6 +457,140 @@ export default function DeletedPeoplePage() {
           )}
         </>
       )}
+
+      {tab === "photos" && (
+        <>
+          {archivedPhotos.length === 0 ? (
+            <EmptyTabMessage text="В корзине нет удалённых фото." />
+          ) : (
+            <Box
+              sx={{
+                display: "grid",
+                gridTemplateColumns:
+                  "repeat(auto-fill, minmax(180px, 1fr))",
+                gap: 2,
+              }}
+            >
+              {archivedPhotos.map((photo) => (
+                <TrashPhotoCard
+                  key={`${photo.owner}-${photo.id}`}
+                  photo={photo}
+                  ownerLabel={getPhotoOwnerLabel(photo.owner)}
+                  onRestore={handleRestorePhoto}
+                  onDeleteForever={handleDeletePhotoForever}
+                />
+              ))}
+            </Box>
+          )}
+        </>
+      )}
+    </Box>
+  );
+}
+
+function TrashPhotoCard({ photo, ownerLabel, onRestore, onDeleteForever }) {
+  const theme = useTheme();
+  const [thumb, setThumb] = useState(null);
+
+  useEffect(() => {
+    let alive = true;
+    window.photoAPI
+      .getPath(photo.owner, photo.filename, "thumbs")
+      .then((p) => {
+        if (alive && p) setThumb(p);
+      });
+    return () => {
+      alive = false;
+    };
+  }, [photo.owner, photo.filename]);
+
+  return (
+    <Box
+      sx={{
+        borderRadius: "16px",
+        overflow: "hidden",
+        border: "1px solid",
+        borderColor: "divider",
+        bgcolor: alpha(theme.palette.background.paper, 0.4),
+        backdropFilter: "blur(10px) saturate(150%)",
+      }}
+    >
+      <Box
+        sx={{
+          aspectRatio: "4 / 3",
+          bgcolor: "action.hover",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+        }}
+      >
+        {thumb ? (
+          <Box
+            component="img"
+            src={thumb}
+            alt={photo.filename}
+            sx={{ width: "100%", height: "100%", objectFit: "cover" }}
+          />
+        ) : (
+          <CircularProgress size={20} />
+        )}
+      </Box>
+      <Box sx={{ p: 1.5 }}>
+        <Typography
+          variant="body2"
+          noWrap
+          title={photo.filename}
+          sx={{ fontWeight: 700 }}
+        >
+          {photo.filename}
+        </Typography>
+        <Typography
+          variant="caption"
+          noWrap
+          title={ownerLabel}
+          sx={{ color: "text.secondary", display: "block" }}
+        >
+          {ownerLabel}
+        </Typography>
+        {photo.datePhoto && (
+          <Typography
+            variant="caption"
+            sx={{ color: "text.secondary", display: "block" }}
+          >
+            {photo.datePhoto}
+          </Typography>
+        )}
+        <Stack spacing={1} sx={{ mt: 1 }}>
+          <Button
+            size="small"
+            color="success"
+            onClick={() => onRestore(photo)}
+            sx={{
+              width: "100%",
+              borderRadius: "10px",
+              fontWeight: 700,
+              textTransform: "none",
+              fontSize: "0.75rem",
+            }}
+          >
+            Восстановить
+          </Button>
+          <Button
+            size="small"
+            color="error"
+            onClick={() => onDeleteForever(photo)}
+            sx={{
+              width: "100%",
+              borderRadius: "10px",
+              fontWeight: 700,
+              textTransform: "none",
+              fontSize: "0.75rem",
+            }}
+          >
+            Удалить
+          </Button>
+        </Stack>
+      </Box>
     </Box>
   );
 }

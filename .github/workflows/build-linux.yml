@@ -12,7 +12,7 @@ permissions:
 
 jobs:
   build:
-    name: Build Linux AppImage
+    name: Build Linux
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
@@ -32,7 +32,7 @@ jobs:
       - name: Build React
         run: npm run build:react
 
-      - name: Build AppImage
+      - name: Build Linux packages
         run: npm run dist:linux
 
       - name: Prepare release notes
@@ -61,7 +61,7 @@ jobs:
           draft: false
           prerelease: false
           files: |
-            dist_electron/*.AppImage
+            dist_electron/*.deb
             dist_electron/latest-linux.yml
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

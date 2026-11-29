@@ -129,7 +129,7 @@ export default function AppDrawer({ open, onClose, items }) {
           transition: heightTransition(theme),
         })}
       >
-        {items.map(({ text, icon, accent, path, onClick }, index) => {
+        {items.map(({ text, icon, accent, path, badge, onClick }, index) => {
           let isActive =
             location.pathname === path ||
             (path !== "/" && location.pathname.startsWith(`${path}/`));
@@ -206,6 +206,7 @@ export default function AppDrawer({ open, onClose, items }) {
                     theme.palette.primary.main;
 
                   return {
+                    position: "relative",
                     width: open ? 30 : 28,
                     height: open ? 30 : 28,
                     flexShrink: 0,
@@ -244,6 +245,21 @@ export default function AppDrawer({ open, onClose, items }) {
                 }}
               >
                 {path === "/" ? <GroupsIcon /> : icon}
+                {badge && (
+                  <Box
+                    sx={{
+                      position: "absolute",
+                      top: open ? 3 : 1,
+                      right: open ? 3 : 1,
+                      width: 8,
+                      height: 8,
+                      borderRadius: "50%",
+                      bgcolor: "warning.main",
+                      border: "1.5px solid",
+                      borderColor: "background.paper",
+                    }}
+                  />
+                )}
               </Box>
 
               <Box

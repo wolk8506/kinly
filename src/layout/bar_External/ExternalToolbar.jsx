@@ -24,7 +24,11 @@ export default function ExternalToolbar({
   const hasArchivedExternal = usePeopleListStore(
     (state) => state.hasArchivedExternal,
   );
-  const trashHasItems = hasArchived || hasArchivedExternal;
+  const hasArchivedPhotos = usePeopleListStore(
+    (state) => state.hasArchivedPhotos,
+  );
+  const trashHasItems =
+    hasArchived || hasArchivedExternal || hasArchivedPhotos;
 
   return (
     <Stack direction="row" sx={toolbarRowSx}>

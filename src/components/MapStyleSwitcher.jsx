@@ -130,8 +130,8 @@ export default function MapStyleSwitcher({
           overflow: "hidden",
           bgcolor: glassBg,
           boxShadow: "0 2px 12px rgba(0,0,0,0.22)",
-          backdropFilter: "blur(8px)",
-          WebkitBackdropFilter: "blur(8px)",
+          backdropFilter: "blur(8px) saturate(150%)",
+          WebkitBackdropFilter: "blur(8px) saturate(150%)",
           ...sx,
         }}
       >
@@ -173,8 +173,8 @@ export default function MapStyleSwitcher({
               bgcolor: popoverBg,
               color: glassFg,
               backgroundImage: "none",
-              backdropFilter: "blur(20px)",
-              WebkitBackdropFilter: "blur(20px)",
+              backdropFilter: "blur(20px) saturate(150%)",
+              WebkitBackdropFilter: "blur(20px) saturate(150%)",
               boxShadow: "0 2px 12px rgba(0,0,0,0.12)",
               overflow: "visible",
               "&::before": {

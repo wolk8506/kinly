@@ -1,15 +1,15 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useId } from "react";
 import {
   Dialog,
-  Tabs,
-  Tab,
   Stack,
   FormControlLabel,
   Checkbox,
   Box,
   Fade,
   Typography,
+  alpha,
 } from "@mui/material";
+import { motion } from "framer-motion";
 import CalendarMonthIcon from "@mui/icons-material/CalendarMonth";
 import HistoryIcon from "@mui/icons-material/History";
 import EventAvailableIcon from "@mui/icons-material/EventAvailable";
@@ -41,6 +41,7 @@ export default function CustomDatePickerDialog({
 }) {
   // --- ТВОИ СОСТОЯНИЯ ---
   const [tab, setTab] = useState(0);
+  const segThumbId = useId();
   const [fullDate, setFullDate] = useState(null);
   const [time, setTime] = useState(null);
   const [monthYear, setMonthYear] = useState(null);
@@ -158,39 +159,96 @@ export default function CustomDatePickerDialog({
           Указать дату
         </Typography>
 
-        <Tabs
-          value={tab}
-          onChange={handleTabChange}
-          variant="fullWidth"
-          sx={{
-            mb: 2.5,
-            minHeight: 40,
-            "& .MuiTab-root": {
-              minHeight: 40,
-              minWidth: 0,
-              px: 1,
-              fontSize: "0.75rem",
-              fontWeight: 600,
-              textTransform: "none",
-              borderRadius: "8px",
-            },
-            "& .MuiTabs-indicator": { height: 3, borderRadius: "3px 3px 0 0" },
+        <Box
+          sx={(t) => {
+            const isDark = t.palette.mode === "dark";
+            return {
+              mb: 2.5,
+              display: "flex",
+              p: "4px",
+              borderRadius: "999px",
+              border: "1px solid",
+              borderColor: isDark
+                ? alpha(t.palette.common.white, 0.1)
+                : alpha(t.palette.common.black, 0.08),
+              // Трек как у lg-segmented: тинт на светлой, стекло на тёмной
+              bgcolor: isDark
+                ? alpha(t.palette.common.white, 0.08)
+                : alpha(t.palette.common.black, 0.08),
+            };
           }}
         >
-          <Tab
-            icon={<EventAvailableIcon sx={{ fontSize: 18 }} />}
-            label="Полная"
-          />
-          <Tab
-            icon={<CalendarMonthIcon sx={{ fontSize: 18 }} />}
-            label="Месяц"
-          />
-          <Tab icon={<HistoryIcon sx={{ fontSize: 18 }} />} label="Год" />
-          <Tab
-            icon={<HelpOutlineOutlinedIcon sx={{ fontSize: 18 }} />}
-            label="Прочее"
-          />
-        </Tabs>
+          {[
+            { icon: <EventAvailableIcon sx={{ fontSize: 18 }} />, label: "Полная" },
+            { icon: <CalendarMonthIcon sx={{ fontSize: 18 }} />, label: "Месяц" },
+            { icon: <HistoryIcon sx={{ fontSize: 18 }} />, label: "Год" },
+            { icon: <HelpOutlineOutlinedIcon sx={{ fontSize: 18 }} />, label: "Прочее" },
+          ].map((item, idx) => {
+            const selected = tab === idx;
+            return (
+              <Box
+                key={item.label}
+                component="button"
+                type="button"
+                onClick={() => handleTabChange(null, idx)}
+                sx={(t) => {
+                  const isDark = t.palette.mode === "dark";
+                  return {
+                    flex: 1,
+                    display: "flex",
+                    flexDirection: "column",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    gap: 0.25,
+                    py: 0.75,
+                    px: 0.5,
+                    border: 0,
+                    borderRadius: "999px",
+                    bgcolor: "transparent",
+                    cursor: "pointer",
+                    font: "inherit",
+                    fontSize: "0.75rem",
+                    fontWeight: selected ? 600 : 500,
+                    lineHeight: 1.2,
+                    color: selected ? "text.primary" : "text.secondary",
+                    position: "relative",
+                    isolation: "isolate",
+                    transition: "color 200ms ease",
+                    "&:hover": {
+                      color: "text.primary",
+                    },
+                    "& svg": { fontSize: 18 },
+                  };
+                }}
+              >
+                {selected && (
+                  <Box
+                    component={motion.span}
+                    layoutId={segThumbId}
+                    transition={{ type: "spring", stiffness: 500, damping: 40 }}
+                    sx={(t) => {
+                      const isDark = t.palette.mode === "dark";
+                      return {
+                        position: "absolute",
+                        inset: 0,
+                        borderRadius: "999px",
+                        zIndex: -1,
+                        bgcolor: isDark
+                          ? "rgba(235,235,245,0.3)"
+                          : t.palette.common.white,
+                        boxShadow: isDark
+                          ? "0 1px 3px rgba(0,0,0,0.3)"
+                          : "0 1px 3px rgba(0,0,0,0.12), 0 0 0 0.5px rgba(0,0,0,0.04)",
+                      };
+                    }}
+                  />
+                )}
+                {item.icon}
+                {item.label}
+              </Box>
+            );
+          })}
+        </Box>
 
         <Box
           sx={{

@@ -1,7 +1,8 @@
 import { Divider, Box } from "@mui/material";
 import { RenderPersonItem } from "./RenderPersonItem";
+import ParentUnionBadge from "./ParentUnionBadge";
 
-export const RenderSectionParent = ({ title, people }) => {
+export const RenderSectionParent = ({ title, people, allPeople }) => {
   if (!people || people.length === 0) return null;
 
   return (
@@ -13,7 +14,10 @@ export const RenderSectionParent = ({ title, people }) => {
         width: people.length > 1 ? "720px" : "400px",
         ml: "auto !important",
         mr: "auto !important",
-        mb: "-20px",
+        // Линии под родителями должны заканчиваться у края карточки,
+        // а не уходить под неё (карточка полупрозрачная — сквозь неё
+        // видно, как линия «наезжает» на блок).
+        mb: 0,
       }}
     >
       {/* первый элемент */}
@@ -32,6 +36,7 @@ export const RenderSectionParent = ({ title, people }) => {
             "& .MuiDivider-wrapper": {
               padding: "0 8px",
             },
+            "&::before, &::after": { borderLeftWidth: "2px" },
             textTransform: "uppercase",
             color: "text.disabled",
           }}
@@ -44,6 +49,7 @@ export const RenderSectionParent = ({ title, people }) => {
           orientation="vertical"
           sx={{
             height: "30px",
+            borderRightWidth: "2px",
             "& .MuiDivider-wrapper": {
               padding: "0 8px",
             },
@@ -55,12 +61,18 @@ export const RenderSectionParent = ({ title, people }) => {
       {people.length > 1 && (
         <>
           <Box sx={{
-            width: 1
+            width: 1,
+            position: "relative"
           }}>
             <Box sx={{
               height: 30
             }}></Box>
-            <Divider></Divider>
+            <Divider sx={{ borderBottomWidth: "2px" }}></Divider>
+            <ParentUnionBadge
+              father={people[0]}
+              mother={people[1]}
+              allPeople={allPeople}
+            />
             <Box sx={{
               height: 30
             }}></Box>
@@ -80,6 +92,7 @@ export const RenderSectionParent = ({ title, people }) => {
                 "& .MuiDivider-wrapper": {
                   padding: "0 8px",
                 },
+                "&::before, &::after": { borderLeftWidth: "2px" },
                 textTransform: "uppercase",
                 color: "text.disabled",
               }}
@@ -90,9 +103,7 @@ export const RenderSectionParent = ({ title, people }) => {
 
             <Divider
               orientation="vertical"
-              sx={{
-                height: "30px",
-              }}
+              sx={{ height: "30px", borderRightWidth: "2px" }}
             ></Divider>
           </Box>
         </>

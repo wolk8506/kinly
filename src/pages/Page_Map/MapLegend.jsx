@@ -27,8 +27,8 @@ export default function MapLegend() {
         px: 1.5,
         py: 1,
         boxShadow: "0 2px 12px rgba(0,0,0,0.22)",
-        backdropFilter: "blur(8px)",
-        WebkitBackdropFilter: "blur(8px)",
+        backdropFilter: "blur(8px) saturate(150%)",
+        WebkitBackdropFilter: "blur(8px) saturate(150%)",
         pointerEvents: "none",
       }}
     >

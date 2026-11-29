@@ -834,7 +834,7 @@ export default function TimelinePage({
                 bgcolor: alpha(theme.palette.background.paper, 0.4),
                 border: "1px solid",
                 borderColor: "divider",
-                backdropFilter: "blur(10px)",
+                backdropFilter: "blur(10px) saturate(150%)",
                 boxShadow: "0 8px 32px rgba(0,0,0,0.1)",
                 textAlign: "center",
               }}
@@ -1082,7 +1082,7 @@ export default function TimelinePage({
                     alignItems: "center",
                     justifyContent: "space-between",
                     bgcolor: alpha(theme.palette.background.default, 0.9),
-                    backdropFilter: "blur(4px)",
+                    backdropFilter: "blur(4px) saturate(150%)",
                     borderBottom: "1px solid divider",
                     borderRadius: "12px",
                   }}

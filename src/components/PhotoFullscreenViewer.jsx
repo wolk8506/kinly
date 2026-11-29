@@ -141,7 +141,7 @@ const PhotoFullscreenViewer = ({
               // py: 0.5,
               height: 34,
               borderRadius: "999px",
-              backdropFilter: "blur(4px)",
+              backdropFilter: "blur(4px) saturate(150%)",
               border: "1px solid rgba(255,255,255,0.2)",
             }}
           >
@@ -172,7 +172,7 @@ const PhotoFullscreenViewer = ({
         >
           <Box
             sx={{
-              backdropFilter: "blur(4px)",
+              backdropFilter: "blur(4px) saturate(150%)",
               display: "inline-flex",
               alignItems: "center",
               border: "1px solid",
@@ -376,7 +376,7 @@ const PhotoFullscreenViewer = ({
                 textAlign: "center",
                 color: "#fff",
                 zIndex: 10,
-                backdropFilter: "blur(8px)",
+                backdropFilter: "blur(8px) saturate(150%)",
                 maxWidth: "85%",
                 pointerEvents: "auto", // Изменил на auto, если захотите сделать теги кликабельными
                 border: "1px solid rgba(255,255,255,0.15)",

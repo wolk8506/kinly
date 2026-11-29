@@ -1,6 +1,21 @@
 import React from "react";
-import { Dialog, Box, Stack, Button } from "@mui/material";
+import { Dialog, Box, Stack, IconButton, Tooltip } from "@mui/material";
 import CloseIcon from "@mui/icons-material/Close";
+import EditIcon from "@mui/icons-material/Edit";
+
+const glassIconButtonSx = {
+  width: 34,
+  height: 34,
+  borderRadius: "50%",
+  color: "#fff",
+  border: "1px solid rgba(255,255,255,0.22)",
+  bgcolor: "rgba(20,20,20,0.55)",
+  backdropFilter: "blur(3px) saturate(150%)",
+  "&:hover": {
+    borderColor: "rgba(255,255,255,0.36)",
+    bgcolor: "rgba(20,20,20,0.75)",
+  },
+};
 
 export default function AvatarPreviewDialog({
   open,
@@ -50,60 +65,39 @@ export default function AvatarPreviewDialog({
             position: "absolute",
             top: 12,
             left: 12,
-            right: 12,
             zIndex: 2,
           }}
         >
-          <Button
-            variant="outlined"
-            size="small"
-            startIcon={<CloseIcon sx={{ fontSize: 16 }} />}
-            onClick={onClose}
-            sx={{
-              height: 34,
-              borderRadius: "999px",
-              px: 1.5,
-              textTransform: "none",
-              fontWeight: "bold",
-              color: "#fff",
-              borderColor: "rgba(255,255,255,0.22)",
-              bgcolor: "rgba(20,20,20,0.55)",
-              backdropFilter: "blur(3px)",
-              "&:hover": {
-                borderColor: "rgba(255,255,255,0.36)",
-                bgcolor: "rgba(20,20,20,0.75)",
-              },
-            }}
-          >
-            Закрыть
-          </Button>
+          <Tooltip title="Закрыть">
+            <IconButton
+              size="small"
+              onClick={onClose}
+              aria-label="Закрыть"
+              sx={glassIconButtonSx}
+            >
+              <CloseIcon sx={{ fontSize: 18 }} />
+            </IconButton>
+          </Tooltip>
+        </Stack>
 
-          {typeof onEdit === "function" && (
-            <Button
-              variant="outlined"
+        {typeof onEdit === "function" && (
+          <Tooltip title={editLabel}>
+            <IconButton
               size="small"
               onClick={onEdit}
+              aria-label={editLabel}
               sx={{
-                ml: "auto",
-                height: 34,
-                borderRadius: "999px",
-                px: 1.5,
-                textTransform: "none",
-                fontWeight: "bold",
-                color: "#fff",
-                borderColor: "rgba(255,255,255,0.22)",
-                bgcolor: "rgba(20,20,20,0.55)",
-                backdropFilter: "blur(3px)",
-                "&:hover": {
-                  borderColor: "rgba(255,255,255,0.36)",
-                  bgcolor: "rgba(20,20,20,0.75)",
-                },
+                ...glassIconButtonSx,
+                position: "absolute",
+                top: 12,
+                right: 12,
+                zIndex: 2,
               }}
             >
-              {editLabel}
-            </Button>
-          )}
-        </Stack>
+              <EditIcon sx={{ fontSize: 18 }} />
+            </IconButton>
+          </Tooltip>
+        )}
 
         <Box
           component="img"

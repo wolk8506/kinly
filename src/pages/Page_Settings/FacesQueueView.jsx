@@ -17,14 +17,19 @@ import {
 } from "@mui/material";
 import { alpha, useTheme } from "@mui/material/styles";
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";
-import NavigateBeforeIcon from "@mui/icons-material/NavigateBefore";
-import NavigateNextIcon from "@mui/icons-material/NavigateNext";
+import FastForwardIcon from "@mui/icons-material/FastForward";
+import SkipNextIcon from "@mui/icons-material/SkipNext";
 import FaceRetouchingNaturalIcon from "@mui/icons-material/FaceRetouchingNatural";
 import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
+const CHEVRON_PATHS = {
+  left: "M3.0056 16.7939C3.1486 17.167 3.48635 17.4071 3.83637 17.4071C4.41641 17.4071 4.84521 16.9887 4.84521 16.4169C4.84521 16.1186 4.68784 15.7416 4.59046 15.493L1.64908 8.01178L1.64908 9.39536L4.59046 1.91629C4.68784 1.66556 4.84521 1.28027 4.84521 0.990251C4.84521 0.41845 4.41641 1.77636e-15 3.83637 1.77636e-15C3.48635 1.77636e-15 3.1486 0.240177 3.0056 0.623555L0.385288 7.2803C0.213345 7.72367 0 8.27477 0 8.70357C0 9.13237 0.213345 9.67523 0.385288 10.1268Z",
+  right: "M1.83961 16.7939L4.45992 10.1268C4.63397 9.67523 4.84521 9.13237 4.84521 8.70357C4.84521 8.27477 4.63397 7.72367 4.45992 7.2803L1.83961 0.623555C1.69661 0.240177 1.36097 1.77636e-15 1.00884 1.77636e-15C0.428801 1.77636e-15 0 0.41845 0 0.990251C0 1.28027 0.159481 1.66556 0.256858 1.91629L3.19613 9.39536L3.19613 8.01178L0.256858 15.493C0.159481 15.7416 0 16.1186 0 16.4169C0 16.9887 0.428801 17.4071 1.00884 17.4071C1.36097 17.4071 1.69661 17.167 1.83961 16.7939Z",
+};
 import PhotoFaceOverlay from "../../components/PhotoFaceOverlay";
 import FaceFramesHelpPopover from "../../components/FaceFramesHelpPopover";
 import { PhotoFaceFormSection } from "../../components/PhotoFaceMarkupBlocks";
 import AppButton from "../../components/AppButton";
+import ButtonConteiner from "../../components/ButtonConteiner";
 import {
   buildReviewQueue,
   buildNoFacesQueue,
@@ -42,6 +47,19 @@ import {
 } from "../../utils/faceIndex";
 import { useFaceReviewStore } from "../../store/useFaceReviewStore";
 import { useNotificationStore } from "../../store/useNotificationStore";
+
+// Шеврон SF Symbols — inline SVG, наследует currentColor кнопки
+function NavChevron({ direction }) {
+  return (
+    <Box
+      component="svg"
+      viewBox="0 0 4.84521 17.4775"
+      sx={{ width: 12, height: 20, display: "block", color: "inherit" }}
+    >
+      <path d={CHEVRON_PATHS[direction]} fill="currentColor" />
+    </Box>
+  );
+}
 
 async function persistPhotoFaces(
   currentItem,
@@ -745,58 +763,6 @@ export default function FacesQueueView({
                 </Typography>
               )}
             </Box>
-
-            <Stack
-              direction="row"
-              spacing={1}
-              sx={{
-                alignItems: "center",
-                p: 1.5,
-                borderTop: `1px solid ${theme.palette.divider}`,
-                flexShrink: 0
-              }}>
-              <AppButton
-                preset="secondary"
-                startIcon={<NavigateBeforeIcon sx={{ fontSize: 16 }} />}
-                onClick={goToPrevPhoto}
-                disabled={photoIndex === 0 || saving}
-              >
-                Назад
-              </AppButton>
-
-              <AppButton
-                preset="secondary"
-                endIcon={<NavigateNextIcon sx={{ fontSize: 16 }} />}
-                onClick={goToNextPhoto}
-                disabled={photoIndex >= queue.length - 1 || saving}
-              >
-                Далее
-              </AppButton>
-
-              {isNoFaces ? (
-                <AppButton
-                  preset="secondary"
-                  onClick={handleSkipPhoto}
-                  disabled={saving || queue.length === 0}
-                  sx={{ ml: "auto" }}
-                >
-                  Пропустить
-                </AppButton>
-              ) : (
-                <Tooltip title="Авто-переход к следующему фото после подписи всех лиц">
-                  <span>
-                    <AppButton
-                      preset={autoNextPhoto ? "primary" : "secondary"}
-                      disableElevation
-                      onClick={() => setAutoNextPhoto((v) => !v)}
-                      sx={{ ml: "auto" }}
-                    >
-                      Автопереход
-                    </AppButton>
-                  </span>
-                </Tooltip>
-              )}
-            </Stack>
           </Box>
 
           <Box
@@ -863,31 +829,26 @@ export default function FacesQueueView({
                     />
                   )}
 
-                  <Box
+                </Box>
+              )}
+
+              {previewUrl && (
+                <>
+                  <ButtonConteiner
                     sx={{
                       position: "absolute",
                       top: 12,
                       right: 10,
                       zIndex: 3,
-                      display: "flex",
-                      flexDirection: "column",
-                      gap: "4px",
-                      borderRadius: "16px",
-                      overflow: "hidden",
-                      bgcolor: theme.palette.glass.surface,
-                      boxShadow: "0 2px 12px rgba(0,0,0,0.22)",
-                      backdropFilter: "blur(8px)",
-                      WebkitBackdropFilter: "blur(8px)",
                     }}
                   >
-                    <Tooltip title="Найти лица" placement="left">
+                    <Tooltip title="Найти лица">
                       <span>
                         <IconButton
                           size="small"
                           aria-label="Найти лица на фото"
                           disabled={detecting || saving}
                           onClick={handleDetectFaces}
-                          sx={mapControlSx}
                         >
                           {detecting ? (
                             <CircularProgress size={16} color="inherit" />
@@ -897,17 +858,111 @@ export default function FacesQueueView({
                         </IconButton>
                       </span>
                     </Tooltip>
-                    <Tooltip title="Управление рамками" placement="left">
+                    <Tooltip title="Управление рамками">
                       <IconButton
                         size="small"
                         aria-label="Подсказка по разметке лиц"
                         onClick={(e) => setFaceHelpAnchor(e.currentTarget)}
-                        sx={mapControlSx}
                       >
                         <InfoOutlinedIcon sx={{ fontSize: 18 }} />
                       </IconButton>
                     </Tooltip>
-                  </Box>
+                    {isNoFaces ? (
+                      <Tooltip title="Пропустить фото">
+                        <span>
+                          <IconButton
+                            size="small"
+                            aria-label="Пропустить фото"
+                            disabled={saving || queue.length === 0}
+                            onClick={handleSkipPhoto}
+                          >
+                            <SkipNextIcon sx={{ fontSize: 18 }} />
+                          </IconButton>
+                        </span>
+                      </Tooltip>
+                    ) : (
+                      <Tooltip
+                        title={
+                          autoNextPhoto
+                            ? "Автопереход включён"
+                            : "Автопереход к следующему фото"
+                        }
+                      >
+                        <IconButton
+                          size="small"
+                          aria-label="Автопереход к следующему фото"
+                          aria-pressed={autoNextPhoto}
+                          onClick={() => setAutoNextPhoto((v) => !v)}
+                          sx={{
+                            color: autoNextPhoto
+                              ? "common.white"
+                              : "inherit",
+                            bgcolor: autoNextPhoto
+                              ? "primary.main"
+                              : "transparent",
+                            transition:
+                              "background-color 160ms ease-out, color 160ms ease-out",
+                            ...(autoNextPhoto && {
+                              "&.MuiIconButton-root:hover:not(.Mui-disabled)": {
+                                bgcolor: "primary.dark",
+                              },
+                            }),
+                          }}
+                        >
+                          <FastForwardIcon sx={{ fontSize: 18 }} />
+                        </IconButton>
+                      </Tooltip>
+                    )}
+                  </ButtonConteiner>
+
+                  {queue.length > 1 && (
+                    <>
+                      <IconButton
+                        size="small"
+                        aria-label="Предыдущее фото"
+                        disabled={photoIndex === 0 || saving}
+                        onClick={goToPrevPhoto}
+                        sx={{
+                          ...mapControlSx,
+                          borderRadius: "8px",
+                          position: "absolute",
+                          left: 10,
+                          top: "50%",
+                          transform: "translateY(-50%)",
+                          zIndex: 3,
+                          "&:hover:not(.Mui-disabled)": {
+                            backdropFilter: "blur(8px) saturate(150%)",
+                            WebkitBackdropFilter: "blur(8px) saturate(150%)",
+                          },
+                        }}
+                      >
+                        <NavChevron direction="left" />
+                      </IconButton>
+                      <IconButton
+                        size="small"
+                        aria-label="Следующее фото"
+                        disabled={
+                          photoIndex >= queue.length - 1 || saving
+                        }
+                        onClick={goToNextPhoto}
+                        sx={{
+                          ...mapControlSx,
+                          borderRadius: "8px",
+                          position: "absolute",
+                          right: 10,
+                          top: "50%",
+                          transform: "translateY(-50%)",
+                          zIndex: 3,
+                          "&:hover:not(.Mui-disabled)": {
+                            backdropFilter: "blur(8px) saturate(150%)",
+                            WebkitBackdropFilter: "blur(8px) saturate(150%)",
+                          },
+                        }}
+                      >
+                        <NavChevron direction="right" />
+                      </IconButton>
+                    </>
+                  )}
 
                   <FaceFramesHelpPopover
                     anchorEl={faceHelpAnchor}
@@ -916,7 +971,7 @@ export default function FacesQueueView({
                     transformOrigin={{ vertical: "top", horizontal: "right" }}
                     arrowSide="right"
                   />
-                </Box>
+                </>
               )}
             </Box>
           </Box>

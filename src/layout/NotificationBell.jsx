@@ -75,8 +75,8 @@ export const NotificationBell = () => {
   const glassCardSx = {
     borderRadius: "16px",
     bgcolor: tailBg,
-    backdropFilter: "blur(25px)",
-    WebkitBackdropFilter: "blur(25px)",
+    backdropFilter: "blur(25px) saturate(150%)",
+    WebkitBackdropFilter: "blur(25px) saturate(150%)",
     border: "1px solid",
     borderColor: tailBorder,
   };
@@ -476,8 +476,8 @@ export const NotificationBell = () => {
                 border: `1px solid ${tailBorder}`,
                 bgcolor: tailBg,
                 color: "text.secondary",
-                backdropFilter: "blur(20px)",
-                WebkitBackdropFilter: "blur(20px)",
+                backdropFilter: "blur(20px) saturate(150%)",
+                WebkitBackdropFilter: "blur(20px) saturate(150%)",
                 fontSize: 12,
                 lineHeight: 1,
                 textTransform: "none",

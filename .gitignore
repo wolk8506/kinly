@@ -17,3 +17,7 @@
 /build/win/installerHeader.png
 /build/win/installerSidebar.png
 /build/win/installerIcon.png
+
+# Скриншоты для USER_GUIDE (генерируются)
+/scripts/screenshots/out/
+/scripts/screenshots/.data/

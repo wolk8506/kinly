@@ -10,9 +10,11 @@ import {
   InputAdornment,
   Tooltip,
   useTheme,
+  alpha,
 } from "@mui/material";
 import HelpOutlineOutlinedIcon from "@mui/icons-material/HelpOutlineOutlined";
 import SearchIcon from "@mui/icons-material/Search";
+import ClearIcon from "@mui/icons-material/Clear";
 import FitScreenIcon from "@mui/icons-material/FitScreen";
 import CheckIcon from "@mui/icons-material/Check";
 import CloseIcon from "@mui/icons-material/Close";
@@ -121,8 +123,8 @@ function FitAllPointsControl({ onFit, disabled, onHelpClick }) {
             overflow: "hidden",
             bgcolor: theme.palette.glass.surface,
             boxShadow: "0 2px 12px rgba(0,0,0,0.22)",
-            backdropFilter: "blur(8px)",
-            WebkitBackdropFilter: "blur(8px)",
+            backdropFilter: "blur(8px) saturate(150%)",
+            WebkitBackdropFilter: "blur(8px) saturate(150%)",
           }}
         >
           <IconButton
@@ -162,8 +164,8 @@ function FitAllPointsControl({ onFit, disabled, onHelpClick }) {
                 overflow: "hidden",
                 bgcolor: theme.palette.glass.surface,
                 boxShadow: "0 2px 12px rgba(0,0,0,0.22)",
-                backdropFilter: "blur(8px)",
-                WebkitBackdropFilter: "blur(8px)",
+                backdropFilter: "blur(8px) saturate(150%)",
+                WebkitBackdropFilter: "blur(8px) saturate(150%)",
               }}
             >
               <IconButton
@@ -319,6 +321,13 @@ export default function MapPage({
   const mapDark =
     mapThemePref === "dark" ||
     (mapThemePref === "auto" && theme.palette.mode === "dark");
+  // Стиль попапа — как у GlassBubbleLayers («Управление рамками»).
+  const popupBg = mapDark
+    ? "rgba(51,51,51,0.37)"
+    : "rgba(255,255,255,0.65)";
+  const popupBorder = mapDark
+    ? "rgba(166,166,166,0.17)"
+    : "rgba(0,0,0,0.08)";
   const [locatePos, setLocatePos] = useState(null);
   const [locateTrigger, setLocateTrigger] = useState(0);
   const [locating, setLocating] = useState(false);
@@ -985,16 +994,19 @@ export default function MapPage({
           border-bottom:1px solid ${zoomDivider}!important;
         }
         .leaflet-popup-content-wrapper{
-          background:${zoomBg}!important;
+          background:${popupBg}!important;
           color:${zoomFg}!important;
-          border-radius:12px!important;
-          box-shadow:0 6px 20px rgba(0,0,0,0.28)!important;
-          -webkit-backdrop-filter:blur(8px);
-          backdrop-filter:blur(8px);
+          border:1px solid ${popupBorder}!important;
+          border-radius:18px!important;
+          box-shadow:0 18px 48px rgba(0,0,0,0.4)!important;
+          -webkit-backdrop-filter:blur(14px) saturate(160%);
+          backdrop-filter:blur(14px) saturate(160%);
         }
         .leaflet-popup-tip{
-          background:${zoomBg}!important;
+          background:${popupBg}!important;
           box-shadow:none!important;
+          -webkit-backdrop-filter:blur(14px) saturate(160%);
+          backdrop-filter:blur(14px) saturate(160%);
         }
         .leaflet-popup-close-button{
           display:none!important;
@@ -1067,15 +1079,13 @@ export default function MapPage({
             display: "flex",
             alignItems: "center",
             gap: 1,
-            p: 1,
-            px: 1.5,
             maxWidth: "calc(100% - 32px)",
             bgcolor: zoomBg,
             color: zoomFg,
-            borderRadius: 2,
+            borderRadius: "999px",
             boxShadow: "0 2px 12px rgba(0,0,0,0.22)",
-            backdropFilter: "blur(8px)",
-            WebkitBackdropFilter: "blur(8px)",
+            backdropFilter: "blur(8px) saturate(150%)",
+            WebkitBackdropFilter: "blur(8px) saturate(150%)",
           }}
         >
           <TextField
@@ -1088,56 +1098,92 @@ export default function MapPage({
               if (e.key === "Enter") handleEditSearch();
               if (e.key === "Escape") handleEditCancel();
             }}
+            sx={{
+              width: 460,
+              maxWidth: "45vw",
+              "& .MuiOutlinedInput-root": {
+                height: 36,
+                borderRadius: "999px",
+                bgcolor: (t) => alpha(t.palette.glass.surface, 0.45),
+                backdropFilter: "blur(8px) saturate(150%)",
+                WebkitBackdropFilter: "blur(8px) saturate(150%)",
+                fontSize: "0.85rem",
+                color: theme.palette.text.primary,
+                "& fieldset": { borderColor: "divider" },
+                "&:hover fieldset": { borderColor: "text.disabled" },
+                "&.Mui-focused fieldset": {
+                  borderColor: "primary.main",
+                  borderWidth: 1,
+                },
+              },
+            }}
             slotProps={{
               input: {
                 startAdornment: (
                   <InputAdornment position="start">
                     <IconButton
                       size="small"
-                      edge="start"
                       title="Найти"
                       onClick={handleEditSearch}
                       disabled={editSearching || !editQuery.trim()}
-                      sx={{ color: "inherit" }}
+                      sx={{ ml: -0.5 }}
                     >
-                      {editSearching ? (
-                        <CircularProgress size={16} color="inherit" />
-                      ) : (
-                        <SearchIcon fontSize="small" />
-                      )}
+                      <SearchIcon sx={{ fontSize: 18, color: "text.secondary" }} />
                     </IconButton>
                   </InputAdornment>
                 ),
-                sx: {
-                  borderRadius: "12px",
-                  width: 460,
-                  maxWidth: "45vw",
-                  bgcolor: "background.paper",
-                },
+                endAdornment: (
+                  <>
+                    {editSearching && (
+                      <CircularProgress size={16} sx={{ mr: 0.5 }} />
+                    )}
+                    {editQuery && (
+                      <IconButton
+                        size="small"
+                        onClick={() => setEditQuery("")}
+                        sx={{ mr: -0.5 }}
+                      >
+                        <ClearIcon sx={{ fontSize: 16, color: "text.secondary" }} />
+                      </IconButton>
+                    )}
+                  </>
+                ),
               }
             }}
           />
           <Tooltip title="Подтвердить">
             <span>
               <IconButton
+                size="small"
                 onClick={handleEditConfirm}
                 disabled={!editPos || editConfirming}
-                sx={{ color: "success.main" }}
+                sx={{
+                  color: "#fff",
+                  "&:hover": { color: "success.main" },
+                  "&.MuiIconButton-root:hover:not(.Mui-disabled):not([data-accent])":
+                    { bgcolor: "transparent !important" },
+                }}
               >
                 {editConfirming ? (
-                  <CircularProgress size={20} color="inherit" />
+                  <CircularProgress size={16} color="inherit" />
                 ) : (
-                  <CheckIcon />
+                  <CheckIcon sx={{ fontSize: 16 }} />
                 )}
               </IconButton>
             </span>
           </Tooltip>
           <Tooltip title="Отмена">
             <IconButton
+              size="small"
               onClick={handleEditCancel}
-              sx={{ color: "error.main" }}
+              sx={{
+                color: "#fff",
+                "&:hover": { color: "error.main" },
+                "&.MuiIconButton-root:hover:not(.Mui-disabled):not([data-accent])":
+                  { bgcolor: "transparent !important" },
+              }}
             >
-              <CloseIcon />
+              <CloseIcon sx={{ fontSize: 16 }} />
             </IconButton>
           </Tooltip>
           {editError && (
@@ -1165,8 +1211,8 @@ export default function MapPage({
           px: 1.5,
           py: 1,
           boxShadow: "0 2px 12px rgba(0,0,0,0.22)",
-          backdropFilter: "blur(8px)",
-          WebkitBackdropFilter: "blur(8px)",
+          backdropFilter: "blur(8px) saturate(150%)",
+          WebkitBackdropFilter: "blur(8px) saturate(150%)",
           border: "1px solid",
           borderColor: "divider",
           "&:empty": { display: "none" },

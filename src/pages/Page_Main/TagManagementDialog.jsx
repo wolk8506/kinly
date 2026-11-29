@@ -88,6 +88,7 @@ export default function TagManagementDialog({ personId }) {
     <>
       <IconButton
         size="small"
+        aria-label="Метки человека"
         onClick={(e) => {
           e.preventDefault();
           e.stopPropagation();

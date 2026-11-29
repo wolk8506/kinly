@@ -341,7 +341,7 @@ export default function PhotoGallery({
                     alignItems: "center",
                     justifyContent: "space-between",
                     bgcolor: alpha(theme.palette.background.default, 0.9),
-                    backdropFilter: "blur(6px)",
+                    backdropFilter: "blur(6px) saturate(150%)",
                     borderBottom: "1px solid",
                     borderColor: "divider",
                     zIndex: 1,

@@ -3,13 +3,16 @@ import {
   Stack,
   Divider,
   Box,
+  Chip,
   IconButton,
+  Tooltip,
   Typography,
   alpha,
   useTheme,
 } from "@mui/material";
 import ArrowBackIosNewIcon from "@mui/icons-material/ArrowBackIosNew";
 import ArrowForwardIosIcon from "@mui/icons-material/ArrowForwardIos";
+import WeddingRingsIcon from "../../../components/svg/WeddingRingsIcon";
 import { RenderSectionChildren } from "./RenderSectionChildren";
 import { RenderPersonItem } from "../info/RenderPersonItem";
 import { EmptyPersonSlot } from "./EmptyPersonSlot";
@@ -101,7 +104,7 @@ export const RenderSectionFamilies = ({
               px: 2,
               height: 30,
               borderRadius: "999px",
-              backdropFilter: "blur(4px)",
+              backdropFilter: "blur(4px) saturate(150%)",
               border: "1px solid",
               borderColor: "divider",
             }}
@@ -116,7 +119,7 @@ export const RenderSectionFamilies = ({
               bgcolor: alpha(theme.palette.text.primary, 0.05),
               borderRadius: "999px",
               height: 30,
-              backdropFilter: "blur(4px)",
+              backdropFilter: "blur(4px) saturate(150%)",
               border: "1px solid",
               borderColor: "divider",
             }}
@@ -163,7 +166,7 @@ export const RenderSectionFamilies = ({
                 sx={[{
                   alignItems: "center"
                 }, ...(Array.isArray(columnStyle) ? columnStyle : [columnStyle])]}>
-                <Divider orientation="vertical" sx={{ height: 124 }} />
+                <Divider orientation="vertical" sx={{ height: 124, borderRightWidth: "2px" }} />
 
                 <Box sx={{ width: "100%" }}>
                   <RenderSectionChildren
@@ -184,6 +187,11 @@ export const RenderSectionFamilies = ({
             const spouseIndex = people.findIndex(
               (f) => f.partner?.id === fam.partner.id,
             );
+            // Номер брака — порядковый номер среди колонок-супругов
+            const unionOrdinal =
+              renderList
+                .slice(0, renderList.indexOf(item))
+                .filter((i) => i.type === "family").length + 1;
 
             return (
               <Stack
@@ -196,6 +204,7 @@ export const RenderSectionFamilies = ({
                   orientation="vertical"
                   sx={{
                     height: "60px",
+                    "&::before, &::after": { borderLeftWidth: "2px" },
                     "& .MuiDivider-wrapper": {
                       padding: "0 8px",
                       textTransform: "uppercase",
@@ -211,13 +220,23 @@ export const RenderSectionFamilies = ({
                       alignItems: "center"
                     }}
                   >
-                    <IconButton
-                      size="small"
-                      disabled={spouseIndex === 0}
-                      onClick={() => onMoveSpouse(spouseIndex, -1)}
+                    <Tooltip
+                      title={
+                        spouseIndex > 0
+                          ? `Переместить в ${spouseIndex}-й брак`
+                          : ""
+                      }
                     >
-                      <ArrowBackIosNewIcon sx={{ fontSize: 12 }} />
-                    </IconButton>
+                      <Box component="span" sx={{ display: "inline-flex" }}>
+                        <IconButton
+                          size="small"
+                          disabled={spouseIndex === 0}
+                          onClick={() => onMoveSpouse(spouseIndex, -1)}
+                        >
+                          <ArrowBackIosNewIcon sx={{ fontSize: 12 }} />
+                        </IconButton>
+                      </Box>
+                    </Tooltip>
                     <Typography
                       variant="caption"
                       sx={{
@@ -229,18 +248,56 @@ export const RenderSectionFamilies = ({
                     >
                       {fam.partner.gender === "male" ? "Супруг" : "Супруга"}
                     </Typography>
-                    <IconButton
-                      size="small"
-                      disabled={spouseIndex === people.length - 2}
-                      onClick={() => onMoveSpouse(spouseIndex, 1)}
+                    <Tooltip
+                      title={
+                        spouseIndex < people.length - 1
+                          ? `Переместить в ${spouseIndex + 2}-й брак`
+                          : ""
+                      }
                     >
-                      <ArrowForwardIosIcon sx={{ fontSize: 12 }} />
-                    </IconButton>
+                      <Box component="span" sx={{ display: "inline-flex" }}>
+                        <IconButton
+                          size="small"
+                          disabled={spouseIndex === people.length - 2}
+                          onClick={() => onMoveSpouse(spouseIndex, 1)}
+                        >
+                          <ArrowForwardIosIcon sx={{ fontSize: 12 }} />
+                        </IconButton>
+                      </Box>
+                    </Tooltip>
                   </Stack>
                 </Divider>
                 {/* Секция супруга (не светится) */}
 
-                <Box sx={{ width: "100%", px: 1 }}>
+                <Box sx={{ width: "100%", px: 1, position: "relative" }}>
+                  {/* Чип с номером брака (только отображение) */}
+                  <Chip
+                    icon={<WeddingRingsIcon sx={{ fontSize: 13 }} />}
+                    label={`${unionOrdinal}-й брак`}
+                    size="small"
+                    variant="filled"
+                    sx={{
+                      position: "absolute",
+                      top: -8,
+                      right: 24,
+                      boxShadow: 2,
+                      fontWeight: "bold",
+                      zIndex: 1,
+                      height: 18,
+                      fontSize: "0.68rem",
+                      bgcolor: "background.paper",
+                      border: "1px solid",
+                      borderColor: "divider",
+                      color: "text.primary",
+                      "& .MuiChip-icon": {
+                        color: "text.secondary",
+                      },
+                      "& .MuiChip-label": {
+                        px: 0.8,
+                        fontSize: "inherit",
+                      },
+                    }}
+                  />
                   <RenderPersonItem
                     p={fam.partner}
                     onUnlink={() => onUnlinkSpouse(fam.partner.id)}
@@ -284,6 +341,7 @@ export const RenderSectionFamilies = ({
                   orientation="vertical"
                   sx={{
                     height: "60px",
+                    "&::before, &::after": { borderLeftWidth: "2px" },
                     "& .MuiDivider-wrapper": {
                       padding: "0 8px",
                     },

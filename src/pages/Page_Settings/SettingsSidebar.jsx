@@ -104,7 +104,7 @@ export default function SettingsSidebar({
         borderColor: "divider",
         p: 1,
         bgcolor: (t) => t.palette.glass.surface,
-        backdropFilter: "blur(20px)",
+        backdropFilter: "blur(20px) saturate(150%)",
       }}
     >
       <Box

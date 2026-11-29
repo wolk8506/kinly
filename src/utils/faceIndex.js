@@ -13,6 +13,7 @@ export function createEmptyFaceIndex() {
     version: 1,
     references: [],
     scanState: null,
+    avatarStamps: {},
   };
 }
 
@@ -29,6 +30,10 @@ export function normalizeFaceIndex(raw) {
         )
       : [],
     scanState: raw.scanState || null,
+    avatarStamps:
+      raw.avatarStamps && typeof raw.avatarStamps === "object"
+        ? raw.avatarStamps
+        : {},
   };
 }
 
@@ -110,6 +115,114 @@ export async function updateReferencesFromTaggedFaces(index, photos = []) {
   return next;
 }
 
+function avatarReferenceEntity(id) {
+  const key = String(id);
+  return key.startsWith("E")
+    ? { externalEntityId: key }
+    : { personId: Number(key) };
+}
+
+function avatarRefEntityKey(ref) {
+  return String(ref?.externalEntityId ?? ref?.personId ?? "");
+}
+
+async function detectAvatarDescriptor(imageUrl) {
+  const { faces } = await detectFacesFromImageUrl(imageUrl, {
+    withDescriptors: true,
+    applyNmsFilter: true,
+  });
+  return faces.sort((a, b) => b.box.w * b.box.h - a.box.w * a.box.h)[0];
+}
+
+/**
+ * Досканирует только отсутствующие или изменённые аватары.
+ * Штампы (mtime+size) хранятся в index.avatarStamps и персистятся в kinly.sqlite.
+ */
+export async function syncAvatarReferences(index) {
+  const base = normalizeFaceIndex(index);
+  if (!window.faceAPI?.getAvatarStamps) {
+    return { index: base, changed: false, scanned: 0 };
+  }
+
+  const current = (await window.faceAPI.getAvatarStamps()) || {};
+  const next = { ...base, avatarStamps: { ...(base.avatarStamps || {}) } };
+  let changed = false;
+  let scanned = 0;
+
+  // Эталоны аватаров, которых больше нет на диске
+  next.references = next.references.filter((r) => {
+    if (r?.source !== "avatar") return true;
+    if (current[avatarRefEntityKey(r)]) return true;
+    delete next.avatarStamps[avatarRefEntityKey(r)];
+    changed = true;
+    return false;
+  });
+
+  const liveAvatarKeys = new Set(
+    next.references
+      .filter((r) => r?.source === "avatar")
+      .map(avatarRefEntityKey),
+  );
+
+  for (const [id, info] of Object.entries(current)) {
+    const stampFresh = next.avatarStamps[id] === info?.stamp;
+    const hasRef = liveAvatarKeys.has(id);
+    if (stampFresh && hasRef) continue;
+
+    try {
+      const best = await detectAvatarDescriptor(info.url);
+      if (best?.descriptor) {
+        next.references = upsertReference(next, {
+          ...avatarReferenceEntity(id),
+          descriptor: best.descriptor,
+          source: "avatar",
+        }).references;
+        liveAvatarKeys.add(id);
+        next.avatarStamps[id] = info.stamp;
+        scanned += 1;
+        changed = true;
+      } else if (!stampFresh) {
+        // Аватар сменился, но лицо не найдено — старый эталон неактуален
+        next.references = next.references.filter(
+          (r) => !(r?.source === "avatar" && avatarRefEntityKey(r) === id),
+        );
+        liveAvatarKeys.delete(id);
+        delete next.avatarStamps[id];
+        changed = true;
+      }
+    } catch (e) {
+      console.warn(`Не удалось обновить эталон аватара ${id}`, e);
+    }
+  }
+
+  // Штампы сущностей без аватара больше не нужны
+  for (const id of Object.keys(next.avatarStamps)) {
+    if (!current[id]) {
+      delete next.avatarStamps[id];
+      changed = true;
+    }
+  }
+
+  if (changed) {
+    await window.faceAPI.saveIndex(next);
+  }
+
+  return { index: next, changed, scanned };
+}
+
+/** После полного rebuild проставляем штампы уже найденным эталонам. */
+async function recordAvatarStamps(index) {
+  if (!window.faceAPI?.getAvatarStamps) return index;
+  const stamps = (await window.faceAPI.getAvatarStamps()) || {};
+  const avatarStamps = {};
+  for (const ref of index.references) {
+    if (ref?.source !== "avatar") continue;
+    const id = avatarRefEntityKey(ref);
+    if (stamps[id]?.stamp) avatarStamps[id] = stamps[id].stamp;
+  }
+  return { ...index, avatarStamps };
+}
+
 export async function addAvatarReferences(index, peopleIds = []) {
   let next = normalizeFaceIndex(index);
 
@@ -118,12 +231,7 @@ export async function addAvatarReferences(index, peopleIds = []) {
     if (!avatarUrl) continue;
 
     try {
-      const { faces } = await detectFacesFromImageUrl(avatarUrl, {
-        withDescriptors: true,
-        applyNmsFilter: true,
-      });
-
-      const best = faces.sort((a, b) => b.box.w * b.box.h - a.box.w * a.box.h)[0];
+      const best = await detectAvatarDescriptor(avatarUrl);
       if (!best?.descriptor) continue;
 
       next = upsertReference(next, {
@@ -150,12 +258,7 @@ export async function addExternalAvatarReferences(index, externalEntities = []) 
     if (!avatarUrl) continue;
 
     try {
-      const { faces } = await detectFacesFromImageUrl(avatarUrl, {
-        withDescriptors: true,
-        applyNmsFilter: true,
-      });
-
-      const best = faces.sort((a, b) => b.box.w * b.box.h - a.box.w * a.box.h)[0];
+      const best = await detectAvatarDescriptor(avatarUrl);
       if (!best?.descriptor) continue;
 
       next = upsertReference(next, {
@@ -185,6 +288,7 @@ export async function rebuildFaceIndex(
   const peopleIds = allPeople.map((p) => p.id).filter(Boolean);
   index = await addAvatarReferences(index, peopleIds);
   index = await addExternalAvatarReferences(index, allExternal);
+  index = await recordAvatarStamps(index);
 
   return index;
 }
@@ -289,14 +393,17 @@ export async function suggestPersonsFromFaceIndex(
       const hasExternalEntities = allExternal.length > 0;
 
       if (hasExternalTaggedFaces || hasExternalEntities) {
-        const allPeople = (await window.peopleAPI?.getAll?.()) || [];
-        const rebuilt = await rebuildFaceIndex(
-          allPhotos,
-          allPeople,
-          allExternal,
+        // Дешёвое лечение вместо полного rebuild: tagged-эталоны
+        // пересобираем из photos.json (дескрипторы уже сохранены),
+        // аватары досканируем только отсутствующие/протухшие по штампам.
+        let healed = normalizeFaceIndex(index);
+        healed.references = healed.references.filter(
+          (r) => r?.source !== "tagged",
         );
-        await window.faceAPI.saveIndex(rebuilt);
-        index = normalizeFaceIndex(rebuilt);
+        healed = await updateReferencesFromTaggedFaces(healed, allPhotos);
+        healed = (await syncAvatarReferences(healed)).index;
+        await window.faceAPI.saveIndex(healed);
+        index = healed;
       }
     }
   }

@@ -1,4 +1,4 @@
-import { Typography, Stack, Box, alpha } from "@mui/material";
+import { Typography, Stack, Box, Chip } from "@mui/material";
 import { useTheme } from "@mui/material/styles";
 import PersonAvatar from "../../../components/PersonAvatar";
 import { useNavigate } from "react-router-dom";
@@ -6,6 +6,8 @@ import LinkOffIcon from "@mui/icons-material/LinkOff";
 import { IconButton, Tooltip } from "@mui/material";
 import PersonIcon from "@mui/icons-material/Person";
 import Person2Icon from "@mui/icons-material/Person2";
+import GroupsIcon from "@mui/icons-material/Groups";
+import SpouseUnionBadge from "./SpouseUnionBadge";
 
 export const RenderPersonItem = ({
   p,
@@ -13,6 +15,10 @@ export const RenderPersonItem = ({
   unlinkPosition = "top", // "top" для детей/супругов, "bottom" для родителей
   onClick,
   link = false,
+  unionWith = null, // второй участник союза (для бейджа брака у супруга)
+  allPeople = null,
+  unionOrdinal = null, // номер брака — индекс колонки супруга
+  unionPopoverAlign = "center", // выравнивание поповера союза
 }) => {
   const navigate = useNavigate();
   const theme = useTheme();
@@ -53,6 +59,8 @@ export const RenderPersonItem = ({
   return (
     <Box
       onClick={() => {
+        // Клик, закрывающий поповер союза, не должен вести на страницу.
+        if (document.body.dataset.unionPopoverOpen) return;
         if (link) navigate(`/person/${p.id}`);
         if (onClick) onClick();
       }}
@@ -70,7 +78,6 @@ export const RenderPersonItem = ({
         transition: "border-color 200ms ease, background-color 200ms ease, box-shadow 200ms ease",
         "&:hover": {
           backgroundColor: isDark ? "rgba(255,255,255,0.05)" : "#fff",
-          borderColor: theme.palette.primary.main,
           boxShadow: isDark
             ? "0 8px 24px rgba(0,0,0,0.4)"
             : "0 8px 24px rgba(0,0,0,0.08)",
@@ -167,26 +174,47 @@ export const RenderPersonItem = ({
               {p.generation} пок.
             </Typography>
 
-            {p.kinship && (
-              <Box
-                sx={{
-                  ml: "auto",
-                  px: 1,
-                  borderRadius: "6px",
-                  fontSize: "0.6rem",
-                  fontWeight: 800,
-                  bgcolor: alpha(theme.palette.primary.main, 0.1),
-                  color: theme.palette.primary.main,
-                  border: "1px solid",
-                  borderColor: alpha(theme.palette.primary.main, 0.2),
-                }}
-              >
-                {p.kinship}
-              </Box>
-            )}
           </Stack>
         </Stack>
       </Stack>
+      {unionWith && (
+        <SpouseUnionBadge
+          personA={p}
+          personB={unionWith}
+          allPeople={allPeople}
+          ordinal={unionOrdinal}
+          popoverAlign={unionPopoverAlign}
+        />
+      )}
+      {p.kinship && (
+        <Chip
+          icon={<GroupsIcon sx={{ fontSize: 13 }} />}
+          label={p.kinship}
+          size="small"
+          variant="filled"
+          sx={{
+            position: "absolute",
+            top: -10,
+            right: 16,
+            boxShadow: 2,
+            fontWeight: "bold",
+            zIndex: 1,
+            height: 18,
+            fontSize: "0.68rem",
+            bgcolor: "background.paper",
+            border: "1px solid",
+            borderColor: "divider",
+            color: "text.primary",
+            "& .MuiChip-icon": {
+              color: "text.secondary",
+            },
+            "& .MuiChip-label": {
+              px: 0.8,
+              fontSize: "inherit",
+            },
+          }}
+        />
+      )}
     </Box>
   );
 };

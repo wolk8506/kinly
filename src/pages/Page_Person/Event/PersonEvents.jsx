@@ -9,23 +9,14 @@ import {
 } from "@mui/material";
 import EditIcon from "@mui/icons-material/Edit";
 import StarIcon from "@mui/icons-material/Star";
-import { Link } from "react-router-dom";
+import EventIcon from "@mui/icons-material/Event";
 
 import { alpha } from "@mui/material/styles";
 import AddIcon from "@mui/icons-material/Add";
-import PlaceOutlinedIcon from "@mui/icons-material/PlaceOutlined";
-import StickyNote2OutlinedIcon from "@mui/icons-material/StickyNote2Outlined";
 
 import { EVENT_TYPES } from "./EventTypesList";
-
-import { ageAtEvent } from "../function/Function_ageAtEvent";
-import PersonAvatar from "../../../components/PersonAvatar";
-import ExternalEntityAvatar from "../../../components/ExternalEntityAvatar";
-import {
-  findPersonById,
-  findExternalById,
-  getExternalEntityLabel,
-} from "../../../utils/externalEntities";
+import EventEntryContent from "./EventEntryContent";
+import { RowIcon, SettingsRow } from "../../../pages/Page_Settings/settingsUi";
 
 export default function PersonEvents({
   birthday,
@@ -39,10 +30,6 @@ export default function PersonEvents({
   useEffect(() => {
     window.externalAPI?.getAll().then((data) => setAllExternal(data || []));
   }, []);
-
-  const labelOf = (p) =>
-    [p.firstName, p.patronymic, p.lastName].filter(Boolean).join(" ") ||
-    `ID ${p.id}`;
 
   function parseDDMMYYYY(str) {
     if (!str) return null;
@@ -127,8 +114,17 @@ export default function PersonEvents({
       {/* СПИСОК */}
       <Box sx={{ flex: 1, overflowY: "auto", position: "relative" }}>
         {visibleEvents.length === 0 ? (
-          <Box sx={{ p: 4, textAlign: "center", opacity: 0.5 }}>
-            <Typography variant="body2">Событий пока нет</Typography>
+          <Box sx={{ p: 1 }}>
+            <SettingsRow
+              icon={
+                <RowIcon bg="gray">
+                  <EventIcon sx={{ fontSize: 18 }} />
+                </RowIcon>
+              }
+              title="Событий пока нет"
+              subtitle="Добавьте первое событие в жизни человека."
+              multiline
+            />
           </Box>
         ) : (
           <List sx={{ p: 0 }}>
@@ -178,229 +174,12 @@ export default function PersonEvents({
                   </Box>
 
                   {/* КОНТЕНТ */}
-                  <Box sx={{ flex: 1 }}>
-                    {/* Заголовок: Тип и Дата в стиле "чипа" */}
-                    <Box
-                      sx={{
-                        display: "flex",
-                        alignItems: "center",
-                        justifyContent: "space-between",
-                        mb: 0.5
-                      }}>
-                      <Stack direction="row" spacing={1} sx={{
-                        alignItems: "center"
-                      }}>
-                        <Typography
-                          variant="body2"
-                          sx={{ fontWeight: 800, color: "text.primary" }}
-                        >
-                          {ev.type}
-                        </Typography>
-
-                        {ev.date && (
-                          <Typography
-                            variant="caption"
-                            sx={{
-                              bgcolor: (theme) =>
-                                theme.palette.mode === "dark"
-                                  ? "rgba(255,255,255,0.08)"
-                                  : "rgba(0,0,0,0.05)",
-                              px: 1,
-                              py: 0.2,
-                              borderRadius: "6px",
-                              fontWeight: 700,
-                              color: "text.secondary",
-                              fontSize: "0.7rem",
-                              letterSpacing: "0.5px",
-                            }}
-                          >
-                            {ev.date}
-                          </Typography>
-                        )}
-                      </Stack>
-
-                      {/* Возраст (справа) */}
-                      {birthday && ev.date && (
-                        <Typography
-                          variant="caption"
-                          color="primary"
-                          sx={{
-                            fontWeight: 800,
-                            mr: 5, // Отступ, чтобы не перекрывать кнопку карандаша
-                            bgcolor: (theme) =>
-                              alpha(theme.palette.primary.main, 0.1),
-                            px: 0.8,
-                            borderRadius: "4px",
-                          }}
-                        >
-                          {ageAtEvent(birthday, ev.date)}
-                        </Typography>
-                      )}
-                    </Box>
-
-                    {/* Описание и доп. поля */}
-                    <Stack spacing={0.3}>
-                      {ev.description && (
-                        <Box sx={{ display: "flex", alignItems: "center" }}>
-                          <Typography
-                            variant="body2"
-                            component="div"
-                            sx={{
-                              color: "text.primary",
-                              fontSize: "0.85rem"
-                            }}>
-                            {ev.description}
-                          </Typography>
-                        </Box>
-                      )}
-
-                      {(ev.place || ev.notes) && (
-                        <Typography
-                          variant="caption"
-                          component="div"
-                          sx={{
-                            color: "text.secondary",
-                            display: "flex",
-                            gap: 1.5
-                          }}>
-                          {ev.place && (
-                            <Box
-                              component="span"
-                              sx={{
-                                display: "inline-flex",
-                                alignItems: "center",
-                                gap: 0.4,
-                              }}
-                            >
-                              <PlaceOutlinedIcon sx={{ fontSize: 14 }} />
-                              {ev.place}
-                            </Box>
-                          )}
-                          {ev.notes && (
-                            <Box
-                              component="span"
-                              sx={{
-                                display: "inline-flex",
-                                alignItems: "center",
-                                gap: 0.4,
-                              }}
-                            >
-                              <StickyNote2OutlinedIcon sx={{ fontSize: 14 }} />
-                              {ev.notes}
-                            </Box>
-                          )}
-                        </Typography>
-                      )}
-
-                      {(ev.participants?.length > 0 ||
-                        ev.externalParticipants?.length > 0) && (
-                        <Box
-                          sx={{
-                            display: "flex",
-                            flexWrap: "wrap",
-                            gap: 0.5,
-                            mt: 0.5,
-                          }}
-                        >
-                          {ev.participants?.map((pid) => {
-                            const p = findPersonById(allPeople, pid);
-                            return p ? (
-                              <Box
-                                key={`p-${pid}`}
-                                component={Link}
-                                to={`/person/${p.id}`}
-                                title={labelOf(p)}
-                                sx={{
-                                  display: "flex",
-                                  alignItems: "center",
-                                  mt: 0.25,
-
-                                  bgcolor: (theme) =>
-                                    theme.palette.mode === "dark"
-                                      ? "rgba(255,255,255,0.08)"
-                                      : "rgba(0,0,0,0.05)",
-
-                                  px: 1,
-                                  py: 0.2,
-                                  borderRadius: "999px",
-                                  fontWeight: 700,
-                                  color: "text.secondary",
-                                  fontSize: "0.7rem",
-                                  letterSpacing: "0.5px",
-                                  textDecoration: "none"
-                                }}>
-                                <PersonAvatar personId={p.id} size={22} />
-                                <Typography
-                                  component="span"
-                                  variant="body2"
-                                  sx={{
-                                    ml: "12px",
-                                    color: "text.secondary"
-                                  }}>
-                                  {labelOf(p)}
-                                </Typography>
-                              </Box>
-                            ) : null;
-                          })}
-                          {ev.externalParticipants?.map((eid) => {
-                            const entity = findExternalById(allExternal, eid);
-                            return entity ? (
-                              <Box
-                                key={`e-${eid}`}
-                                component={Link}
-                                to={`/external?selected=${encodeURIComponent(entity.id)}`}
-                                title={getExternalEntityLabel(entity)}
-                                sx={{
-                                  display: "flex",
-                                  alignItems: "center",
-                                  mt: 0.25,
-
-                                  bgcolor: (theme) =>
-                                    alpha(theme.palette.secondary.main, 0.12),
-
-                                  px: 1,
-                                  py: 0.2,
-                                  borderRadius: "999px",
-                                  fontWeight: 700,
-                                  color: "text.secondary",
-                                  fontSize: "0.7rem",
-                                  letterSpacing: "0.5px",
-                                  textDecoration: "none"
-                                }}>
-                                <ExternalEntityAvatar
-                                  entityId={entity.id}
-                                  entity={entity}
-                                  size={22}
-                                />
-                                <Typography
-                                  component="span"
-                                  variant="body2"
-                                  sx={{
-                                    ml: "12px",
-                                    color: "text.secondary"
-                                  }}>
-                                  {getExternalEntityLabel(entity)}
-                                </Typography>
-                              </Box>
-                            ) : (
-                              <Box
-                                key={`e-${eid}`}
-                                sx={{
-                                  px: 1,
-                                  py: 0.2,
-                                  borderRadius: "999px",
-                                  fontSize: "0.7rem",
-                                  color: "text.secondary",
-                                }}
-                              >
-                                {eid}
-                              </Box>
-                            );
-                          })}
-                        </Box>
-                      )}
-                    </Stack>
-                  </Box>
+                  <EventEntryContent
+                    ev={ev}
+                    birthday={birthday}
+                    allPeople={allPeople}
+                    allExternal={allExternal}
+                  />
 
                   {/* КНОПКА РЕДАКТИРОВАНИЯ (Появляется при наведении) */}
                   <IconButton

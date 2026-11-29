@@ -500,7 +500,7 @@ export default function TimelineScrubber({
             <Box
               sx={{
                 bgcolor: (t) => alpha(t.palette.background.paper, 0.96),
-                backdropFilter: "blur(10px)",
+                backdropFilter: "blur(10px) saturate(150%)",
                 border: "1px solid",
                 borderColor: "divider",
                 borderLeft: "3px solid",
@@ -559,7 +559,7 @@ export default function TimelineScrubber({
               whiteSpace: "nowrap",
               pointerEvents: "auto",
               bgcolor: (t) => alpha(t.palette.background.default, 0.72),
-              backdropFilter: "blur(6px)",
+              backdropFilter: "blur(6px) saturate(150%)",
               borderRadius: 1,
               px: 0.6,
               py: 0.35,

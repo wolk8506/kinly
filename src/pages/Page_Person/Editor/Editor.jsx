@@ -22,9 +22,8 @@ import {
 } from "@mui/material";
 // ! Иконка для строки поиска
 import PersonSearchIcon from "@mui/icons-material/PersonSearch";
-import FemaleIcon from "@mui/icons-material/Female";
-import MaleIcon from "@mui/icons-material/Male";
 import PersonIcon from "@mui/icons-material/Person";
+import SegmentedTabs from "../../../components/SegmentedTabs";
 import EditIcon from "@mui/icons-material/Edit";
 import CakeOutlinedIcon from "@mui/icons-material/CakeOutlined";
 import ChurchOutlinedIcon from "@mui/icons-material/ChurchOutlined";
@@ -820,13 +819,12 @@ const Editor = forwardRef(
           bgcolor: "transparent",
           minWidth: "1134px", // Electron limit // ! 1300
           containerType: "inline-size", // ДОБАВИТЬ ЭТО
-          pt: 1,
         }}
       >
         <Stack
           direction="row"
           sx={{
-            height: "calc(100vh - 60px)",
+            height: "calc(100vh - 50px)",
             // maxWidth: "1920px",
             // width: "1210px",
             width: "clamp(1220px, (100cqi - 1300px) * 9999, 1920px)",
@@ -840,7 +838,7 @@ const Editor = forwardRef(
         >
           {/* ЛЕВЫЙ БЛОК (Инфо) - Фиксированный 802px */}
           <Stack
-            spacing={0.3}
+            spacing={0}
             sx={{
               alignItems: "center",
 
@@ -900,7 +898,7 @@ const Editor = forwardRef(
               sx={{
                 perspective: "1500px", // Глубина 3D-эффекта
                 width: 770,
-                minHeight: 380, // Фиксируем высоту, чтобы при перевороте не прыгало
+                minHeight: 330, // Фиксируем высоту, чтобы при перевороте не прыгало
               }}
             >
               {/* Декоративный бейдж приватности */}
@@ -915,7 +913,7 @@ const Editor = forwardRef(
                   boxShadow: 2,
                   fontWeight: "bold",
                   zIndex: 1,
-                  // backdropFilter: "blur(14px)",
+                  // backdropFilter: "blur(14px) saturate(150%)",
                   // "&MuiChip-root": { bgcolor: "background.paper" },
                 }}
                 color="warning"
@@ -1225,44 +1223,7 @@ const Editor = forwardRef(
                     </Stack>
                   </Stack>
 
-                  {/* Пол — служебный контрол, стоит в углу как подпись */}
-                  <TextField
-                    select
-                    size="small"
-                    label="Пол"
-                    variant="standard"
-                    value={form.gender || ""}
-                    onChange={handleChange("gender")}
-                    sx={{
-                      position: "absolute",
-                      right: 24,
-                      bottom: 16,
-                      width: 132,
-                      zIndex: 1,
-                    }}
-                    slotProps={{
-                      input: {
-                        startAdornment: form.gender && (
-                          <Box
-                            sx={{
-                              mr: 1,
-                              display: "flex",
-                              color: "action.active",
-                            }}
-                          >
-                            {form.gender === "male" ? (
-                              <MaleIcon fontSize="small" />
-                            ) : (
-                              <FemaleIcon fontSize="small" />
-                            )}
-                          </Box>
-                        ),
-                      }
-                    }}
-                  >
-                    <MenuItem value="male">Мужской</MenuItem>
-                    <MenuItem value="female">Женский</MenuItem>
-                  </TextField>
+                  {/* Пол не отображается — только данные для логики связей */}
                 </Paper>
 
                 {/* --- ОБРАТНАЯ СТОРОНА (СИБЛИНГИ) --- */}
@@ -1304,13 +1265,15 @@ const Editor = forwardRef(
             sx={{
               width: "clamp(386px, calc(370px + (100cqi - 1247px)), 650px)",
               flexShrink: 0,
-              height: "100%",
+              height: "calc(100% - 16px)",
+              mt: 1,
+              mb: 1,
               border: "1px solid",
               borderColor: "divider",
               borderRadius: "16px",
               bgcolor: theme.palette.background.paper,
               overflow: "hidden",
-              ml: 1.3,
+              ml: 1,
             }}
           >
             {/* ХЕДЕР ПАНЕЛИ */}
@@ -1353,42 +1316,20 @@ const Editor = forwardRef(
                 }}
               />
 
-              <Stack
-                direction="row"
-                spacing={0.5}
-                useFlexGap
-                sx={{
-                  flexWrap: "wrap",
-                  justifyContent: "space-between"
-                }}>
-                {[
+              <SegmentedTabs
+                value={lookupType}
+                onChange={setLookupType}
+                tabs={[
                   { id: "all", label: "Все" },
                   { id: "father", label: "Отец" },
                   { id: "mother", label: "Мать" },
-
                   {
                     id: "spouse",
                     label: form.gender === "male" ? "Супруга" : "Супруг",
                   },
                   { id: "child", label: "Дети" },
-                ].map((tab) => (
-                  <Button
-                    key={tab.id}
-                    size="small"
-                    variant={lookupType === tab.id ? "contained" : "outlined"}
-                    onClick={() => setLookupType(tab.id)}
-                    sx={{
-                      borderRadius: "8px",
-                      fontSize: "0.65rem",
-                      fontWeight: 700,
-                      textTransform: "none",
-                      py: 0.3,
-                    }}
-                  >
-                    {tab.label}
-                  </Button>
-                ))}
-              </Stack>
+                ]}
+              />
             </Box>
 
             {/* СПИСОК С ГРУППИРОВКОЙ */}

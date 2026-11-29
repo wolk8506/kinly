@@ -10,6 +10,7 @@ import ExpandingPeopleSelect from "./ExpandingPeopleSelect";
 import ExpandingSearch from "../../components/ExpandingSearch";
 import ExpandingAddPhotoButton from "./ExpandingAddPhotoButton";
 import GalleryGroupSortCluster from "./GalleryGroupSortCluster";
+import GalleryTrashButton from "./GalleryTrashButton";
 import {
   toolbarClusterSx,
   toolbarDragSpacerSx,
@@ -59,6 +60,7 @@ export default function GalleryToolbar({
     <Stack direction="row" sx={toolbarRowSx}>
       <Box sx={toolbarClusterSx}>
         <ExpandingAddPhotoButton />
+        <GalleryTrashButton />
       </Box>
 
       <Box sx={toolbarDragSpacerSx} />

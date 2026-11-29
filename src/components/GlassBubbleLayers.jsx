@@ -89,6 +89,7 @@ export default function GlassBubbleLayers({
   arrowSide = "center",
   tipX,
   tipY,
+  tipFromRight,
   tail = "top",
 }) {
   const theme = useTheme();
@@ -152,6 +153,17 @@ export default function GlassBubbleLayers({
   }
 
   const { panelW, panelH, svgW, svgH } = size;
+  // Абсолютная позиция хвостика: явный tipX, либо отступ от правого
+  // края (tipFromRight), либо стандартные arrowSide/центр.
+  const resolvedTipX =
+    tipX ??
+    (tipFromRight != null
+      ? panelW - tipFromRight
+      : arrowSide === "right" || arrowSide === "bottom-right"
+        ? panelW - (arrowSide === "bottom-right" ? 18 : 40)
+        : arrowSide === "left"
+          ? 38
+          : panelW / 2);
   const bubbleD = isSide
     ? bubblePathRight(
         tipY ?? panelH * 0.3,
@@ -159,12 +171,7 @@ export default function GlassBubbleLayers({
         panelH,
       )
     : bubblePath(
-        tipX ??
-          (arrowSide === "right" || arrowSide === "bottom-right"
-            ? panelW - (arrowSide === "bottom-right" ? 18 : 40)
-            : arrowSide === "left"
-              ? 38
-              : panelW / 2),
+        resolvedTipX,
         svgW,
         svgH,
         undefined,
@@ -180,12 +187,7 @@ export default function GlassBubbleLayers({
         (v) => v / svgH,
       )
     : bubblePath(
-        tipX ??
-          (arrowSide === "right" || arrowSide === "bottom-right"
-            ? panelW - (arrowSide === "bottom-right" ? 18 : 40)
-            : arrowSide === "left"
-              ? 38
-              : panelW / 2),
+        resolvedTipX,
         svgW,
         svgH,
         (v) => v / svgW,
@@ -219,8 +221,8 @@ export default function GlassBubbleLayers({
         sx={{
           ...layerStyle,
           clipPath: `url(#${clipId})`,
-          backdropFilter: "blur(25px)",
-          WebkitBackdropFilter: "blur(25px)",
+          backdropFilter: "blur(25px) saturate(150%)",
+          WebkitBackdropFilter: "blur(25px) saturate(150%)",
         }}
       />
 
